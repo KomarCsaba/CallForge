@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: callforge
+  datasource:
+    url: ${CALLFORGE_DB_URL:jdbc:postgresql://localhost:5432/callforge}
+    username: ${CALLFORGE_DB_USER:callforge}
+    password: ${CALLFORGE_DB_PASSWORD:callforge}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+      hibernate.jdbc.batch_size: 100
+      hibernate.order_inserts: true
+      hibernate.order_updates: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  flyway:
+    locations: classpath:db/migration
+  jooq:
+    sql-dialect: postgres
+  session:
+    timeout: 14d
+    jdbc:
+      initialize-schema: never
+  modulith:
+    events:
+      republish-outstanding-events-on-restart: true
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /api/v3/api-docs
+  swagger-ui:
+    path: /api/docs
+  packages-to-scan: com.callforge
+
+callforge:
+  public-base-url: ${CALLFORGE_PUBLIC_URL:http://localhost:3000}
+  secure-cookies: ${CALLFORGE_SECURE_COOKIES:false}
+  calling:
+    lock-duration: 20m
