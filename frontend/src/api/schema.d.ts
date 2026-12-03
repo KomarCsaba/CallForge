@@ -180,6 +180,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/automations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_4"];
+        put: operations["update_4"];
+        post?: never;
+        delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/automations/{id}/enabled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setEnabled"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces": {
         parameters: {
             query?: never;
@@ -756,6 +788,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/automations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_4"];
+        put?: never;
+        post: operations["create_6"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/automations/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/automation-runs/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/logout": {
         parameters: {
             query?: never;
@@ -849,7 +929,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_4"];
+        patch: operations["update_5"];
         trace?: never;
     };
     "/api/v1/me": {
@@ -875,13 +955,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_4"];
+        get: operations["get_5"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_5"];
+        patch: operations["update_6"];
         trace?: never;
     };
     "/api/v1/deals/{id}/stage": {
@@ -1035,7 +1115,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1196,6 +1276,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["session"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/automation-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["runs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1647,6 +1743,56 @@ export interface components {
             sortOrder: number;
             active: boolean;
         };
+        Action: {
+            /** @enum {string} */
+            type: "CREATE_TASK" | "SET_LEAD_STATUS" | "SET_LEAD_PRIORITY" | "ADD_TO_CAMPAIGN" | "NOTIFY";
+            params: {
+                [key: string]: string;
+            };
+        };
+        Condition: {
+            field: string;
+            /** @enum {string} */
+            op: "EQUALS" | "NOT_EQUALS" | "IN" | "IS_TRUE" | "IS_FALSE" | "GREATER_THAN" | "LESS_THAN" | "IS_SET";
+            value?: string;
+        };
+        SaveRule: {
+            name: string;
+            description?: string;
+            enabled: boolean;
+            /** @enum {string} */
+            trigger: "CALL_COMPLETED" | "DEAL_STAGE_CHANGED" | "PROPOSAL_VIEWED" | "PROPOSAL_ACCEPTED" | "PROPOSAL_REJECTED" | "LEADS_ASSIGNED";
+            conditions: components["schemas"]["Condition"][];
+            actions: components["schemas"]["Action"][];
+            /** Format: int64 */
+            version?: number;
+        };
+        RuleView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description?: string;
+            enabled: boolean;
+            /** @enum {string} */
+            trigger: "CALL_COMPLETED" | "DEAL_STAGE_CHANGED" | "PROPOSAL_VIEWED" | "PROPOSAL_ACCEPTED" | "PROPOSAL_REJECTED" | "LEADS_ASSIGNED";
+            conditions: components["schemas"]["Condition"][];
+            actions: components["schemas"]["Action"][];
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: int32 */
+            runCount: number;
+            /** Format: int32 */
+            failureCount: number;
+            /** Format: date-time */
+            lastRunAt?: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        EnabledRequest: {
+            enabled: boolean;
+        };
         CreateWorkspaceRequest: {
             name: string;
             defaultRegion: string;
@@ -2050,6 +2196,18 @@ export interface components {
             code: string;
             definition: components["schemas"]["OutcomeDefinition"];
         };
+        TestRequest: {
+            /** @enum {string} */
+            trigger: "CALL_COMPLETED" | "DEAL_STAGE_CHANGED" | "PROPOSAL_VIEWED" | "PROPOSAL_ACCEPTED" | "PROPOSAL_REJECTED" | "LEADS_ASSIGNED";
+            conditions: components["schemas"]["Condition"][];
+            facts: {
+                [key: string]: unknown;
+            };
+        };
+        TestResult: {
+            matches: boolean;
+            failedConditions: string[];
+        };
         LoginRequest: {
             /** Format: email */
             email: string;
@@ -2146,7 +2304,7 @@ export interface components {
             /** Format: uuid */
             workspaceId: string;
             /** @enum {string} */
-            type: "TASK_ASSIGNED" | "TASK_DUE" | "LEADS_ASSIGNED" | "PROPOSAL_VIEWED" | "PROPOSAL_ACCEPTED" | "PROPOSAL_REJECTED" | "MEMBER_ADDED";
+            type: "TASK_ASSIGNED" | "TASK_DUE" | "LEADS_ASSIGNED" | "PROPOSAL_VIEWED" | "PROPOSAL_ACCEPTED" | "PROPOSAL_REJECTED" | "MEMBER_ADDED" | "AUTOMATION";
             params: {
                 [key: string]: unknown;
             };
@@ -2317,6 +2475,42 @@ export interface components {
             /** Format: int32 */
             versionNo: number;
             content: components["schemas"]["ScriptContent"];
+        };
+        PageRunView: {
+            items: components["schemas"]["RunView"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+        };
+        RunView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ruleId: string;
+            ruleName: string;
+            /** @enum {string} */
+            trigger: "CALL_COMPLETED" | "DEAL_STAGE_CHANGED" | "PROPOSAL_VIEWED" | "PROPOSAL_ACCEPTED" | "PROPOSAL_REJECTED" | "LEADS_ASSIGNED";
+            /** Format: uuid */
+            subjectId?: string;
+            facts: {
+                [key: string]: unknown;
+            };
+            /** @enum {string} */
+            status: "QUEUED" | "RUNNING" | "RETRYING" | "SUCCEEDED" | "FAILED" | "SKIPPED";
+            skipReason?: string;
+            /** Format: int32 */
+            attempts: number;
+            /** Format: date-time */
+            nextAttemptAt?: string;
+            error?: string;
+            result?: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt?: string;
         };
         PageAuditEntry: {
             items: components["schemas"]["AuditEntry"][];
@@ -2866,6 +3060,112 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OutcomeView"];
+                };
+            };
+        };
+    };
+    get_4: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RuleView"];
+                };
+            };
+        };
+    };
+    update_4: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveRule"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RuleView"];
+                };
+            };
+        };
+    };
+    delete_1: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setEnabled: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnabledRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RuleView"];
                 };
             };
         };
@@ -4040,6 +4340,106 @@ export interface operations {
             };
         };
     };
+    list_4: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RuleView"][];
+                };
+            };
+        };
+    };
+    create_6: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveRule"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RuleView"];
+                };
+            };
+        };
+    };
+    test: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TestResult"];
+                };
+            };
+        };
+    };
+    retry: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     logout: {
         parameters: {
             query?: never;
@@ -4183,7 +4583,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
+    update_5: {
         parameters: {
             query?: never;
             header: {
@@ -4256,7 +4656,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header: {
@@ -4281,7 +4681,7 @@ export interface operations {
             };
         };
     };
-    update_5: {
+    update_6: {
         parameters: {
             query?: never;
             header: {
@@ -4536,7 +4936,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 unreadOnly?: boolean;
@@ -4791,6 +5191,34 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SessionView"];
+                };
+            };
+        };
+    };
+    runs: {
+        parameters: {
+            query?: {
+                ruleId?: string | null;
+                status?: "QUEUED" | "RUNNING" | "RETRYING" | "SUCCEEDED" | "FAILED" | "SKIPPED" | null;
+                page?: number;
+                size?: number;
+            };
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageRunView"];
                 };
             };
         };

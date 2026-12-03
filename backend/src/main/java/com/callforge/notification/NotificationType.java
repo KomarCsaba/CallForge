@@ -8,5 +8,6 @@ public enum NotificationType {
     PROPOSAL_VIEWED,
     PROPOSAL_ACCEPTED,
     PROPOSAL_REJECTED,
-    MEMBER_ADDED
+    MEMBER_ADDED,
+    AUTOMATION
 }

@@ -22,6 +22,7 @@ The UI is in Hungarian and English and works on desktop and mobile.
 | **Script library** | Branching call scripts with variables (`{{company}}`, `{{contact}}` …), immutable versions, one script per campaign, shown step by step in the calling screen with an objection-handling list. |
 | **Proposals** | Line items with per-line discount and mixed VAT rates, live totals, numbering per workspace (`CF-2026-0001`). Sending freezes an immutable version and renders a PDF (with your branding). The customer opens a public link, downloads the PDF and accepts or declines a specific version; acceptance closes the linked deal as won. Every view and decision is logged. |
 | **Notifications** | In-app notifications for assigned tasks and leads, task reminders shortly before they are due, proposal views and decisions, and new workspace memberships. Delivered live over Server-Sent Events (fanned out across instances with PostgreSQL `LISTEN/NOTIFY`), which also refresh open dashboards when a colleague logs a call. |
+| **Automation** | Rules of the form *when* (call completed, deal moved, proposal opened/accepted/declined, lead assigned) *if* (conditions on outcome, stage, owner, value…) *then* (create task, set status or priority, add to campaign, notify). Runs are queued in PostgreSQL and executed by a `SKIP LOCKED` worker with retries and exponential backoff, a full run history with manual retry, duplicate protection per event, a per-lead cooldown against loops and an hourly cap per workspace. Ready-made templates. |
 | **Dashboard** | Calls, contacts and positive outcomes for today, this week and this month compared with the previous period. 30-day chart, progress towards the daily goal, and a team leaderboard. |
 
 ## Quick start (Docker)
@@ -94,7 +95,7 @@ Back up the `postgres-data` volume, for example with a nightly `pg_dump`.
 
 ```
 backend/          Spring Boot 4 · Spring Modulith · JPA + jOOQ · Flyway
-  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,notification,compliance,analytics,shared}
+  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,notification,automation,compliance,analytics,shared}
 frontend/         Next.js 16 · React 19 · Tailwind 4 · TanStack Query/Table · next-intl
   src/app/[locale]/…   routes        src/features/…   feature UI        src/messages/   hu / en
   e2e/            Playwright + axe

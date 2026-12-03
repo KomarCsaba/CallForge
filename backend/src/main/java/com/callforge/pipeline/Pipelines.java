@@ -53,9 +53,12 @@ public class Pipelines {
     private final Leads leads;
     private final Campaigns campaigns;
     private final Workspaces workspaces;
+    private final org.springframework.context.ApplicationEventPublisher events;
 
     Pipelines(PipelineRepository pipelines, StageRepository stages, DealRepository deals,
-              DealStageChangeRepository history, Leads leads, Campaigns campaigns, Workspaces workspaces) {
+              DealStageChangeRepository history, Leads leads, Campaigns campaigns, Workspaces workspaces,
+              org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
         this.pipelines = pipelines;
         this.stages = stages;
         this.deals = deals;
@@ -188,7 +191,7 @@ public class Pipelines {
         if (cmd.deal().ownerId() == null) deal.setOwnerId(access.userId());
         deal.moveTo(stage, deals.maxPosition(stage.getId()) + 1, null);
         deals.save(deal);
-        history.save(new DealStageChange(access.workspaceId(), deal.getId(), null, stage.getId(), access.userId()));
+        recordStageChange(access.workspaceId(), deal, null, stage.getId(), access.userId());
         syncLead(deal, access.userId());
         return view(deal);
     }
@@ -208,7 +211,7 @@ public class Pipelines {
         double position = cmd.position() != null ? cmd.position() : deals.maxPosition(target.getId()) + 1;
         deal.moveTo(target, position, cmd.lostReason());
         if (!Objects.equals(from, target.getId())) {
-            history.save(new DealStageChange(access.workspaceId(), deal.getId(), from, target.getId(), access.userId()));
+            recordStageChange(access.workspaceId(), deal, from, target.getId(), access.userId());
             syncLead(deal, access.userId());
         }
         return view(deal);
@@ -228,7 +231,7 @@ public class Pipelines {
         UUID from = deal.getStageId();
         deal.setValue(value);
         deal.moveTo(wonStage, deals.maxPosition(wonStage.getId()) + 1, null);
-        history.save(new DealStageChange(workspaceId, deal.getId(), from, wonStage.getId(), actorId));
+        recordStageChange(workspaceId, deal, from, wonStage.getId(), actorId);
         syncLead(deal, actorId);
     }
 
@@ -262,7 +265,7 @@ public class Pipelines {
             if (event.campaignId() != null) deal.setValueIfMissing(campaigns.byId(event.workspaceId(), event.campaignId()).offerValue());
             deal.moveTo(first, deals.maxPosition(first.getId()) + 1, null);
             deals.save(deal);
-            history.save(new DealStageChange(event.workspaceId(), deal.getId(), null, first.getId(), event.userId()));
+            recordStageChange(event.workspaceId(), deal, null, first.getId(), event.userId());
         } else {
             deal = open.getFirst();
         }
@@ -272,7 +275,7 @@ public class Pipelines {
             if (wonStage != null) {
                 UUID from = deal.getStageId();
                 deal.moveTo(wonStage, deals.maxPosition(wonStage.getId()) + 1, null);
-                history.save(new DealStageChange(event.workspaceId(), deal.getId(), from, wonStage.getId(), event.userId()));
+                recordStageChange(event.workspaceId(), deal, from, wonStage.getId(), event.userId());
             }
         }
     }
@@ -344,5 +347,11 @@ public class Pipelines {
         return list.stream()
                 .map(d -> d.toView(names.getOrDefault(d.getLeadId(), "?"), stageById.get(d.getStageId())))
                 .toList();
+    }
+
+    private void recordStageChange(UUID workspaceId, Deal deal, @Nullable UUID from, UUID to, @Nullable UUID actorId) {
+        DealStageChange change = history.save(new DealStageChange(workspaceId, deal.getId(), from, to, actorId));
+        events.publishEvent(new DealStageChanged(workspaceId, change.getId(), deal.getId(), deal.getLeadId(), from, to,
+                deal.getStatus(), deal.getOwnerId(), deal.getValue(), actorId));
     }
 }

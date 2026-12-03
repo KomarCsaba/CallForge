@@ -36,7 +36,8 @@
     "language": "Language",
     "pipeline": "Pipeline",
     "scripts": "Scripts",
-    "proposals": "Proposals"
+    "proposals": "Proposals",
+    "automations": "Automations"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -600,7 +601,140 @@
       "PROPOSAL_VIEWED": "The customer opened proposal {number} – {title}",
       "PROPOSAL_ACCEPTED": "Proposal accepted: {number} – {title}",
       "PROPOSAL_REJECTED": "Proposal declined: {number} – {title}",
-      "MEMBER_ADDED": "{by} added you to {workspace} ({role})"
+      "MEMBER_ADDED": "{by} added you to {workspace} ({role})",
+      "AUTOMATION": "{rule}: {message}"
+    }
+  },
+  "automations": {
+    "title": "Automations",
+    "new": "New rule",
+    "newTitle": "New automation rule",
+    "editTitle": "Edit automation rule",
+    "intro": "When something happens (a call ends, a deal moves, a proposal is opened…) and the conditions hold, CallForge carries out the actions for you. Each rule acts on the same lead at most once every 10 minutes, and failed runs are retried automatically.",
+    "empty": "No automation rules yet. Start from a template below.",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "deleted": "Rule deleted",
+    "confirmDelete": "Delete this rule? Its run history is deleted too.",
+    "stats": "{runs, plural, one {# run} other {# runs}} · {failures, plural, =0 {no failures} one {# failure} other {# failures}}",
+    "when": "When",
+    "then": "Then",
+    "and": "and",
+    "name": "Name",
+    "description": "Description",
+    "trigger": "Trigger",
+    "conditions": "Conditions (all must hold)",
+    "noConditions": "No conditions: the rule runs on every event of this type.",
+    "addCondition": "Add condition",
+    "removeCondition": "Remove condition",
+    "field": "Field",
+    "operator": "Operator",
+    "value": "Value",
+    "actionsTitle": "Actions",
+    "addAction": "Add action",
+    "removeAction": "Remove action",
+    "actionType": "Action",
+    "placeholdersHint": "Texts may use '{{company}}' and, for proposals, '{{number}}'.",
+    "templatesTitle": "Templates",
+    "history": "Run history",
+    "filterRule": "Filter by rule",
+    "filterStatus": "Filter by status",
+    "allRules": "All rules",
+    "allStatuses": "All statuses",
+    "noRuns": "No runs yet.",
+    "time": "Time",
+    "rule": "Rule",
+    "status": "Status",
+    "outcome": "Outcome",
+    "retry": "Retry",
+    "retryQueued": "Run queued again",
+    "nextAttempt": "next attempt {at}",
+    "triggers": {
+      "CALL_COMPLETED": "Call completed",
+      "DEAL_STAGE_CHANGED": "Deal moved to a stage",
+      "PROPOSAL_VIEWED": "Proposal opened by the customer",
+      "PROPOSAL_ACCEPTED": "Proposal accepted",
+      "PROPOSAL_REJECTED": "Proposal declined",
+      "LEADS_ASSIGNED": "Lead assigned"
+    },
+    "fields": {
+      "outcomeCode": "Call outcome",
+      "positive": "Positive outcome",
+      "reachedContact": "Reached a person",
+      "campaignId": "Campaign",
+      "actorId": "Done by",
+      "ownerId": "Owner",
+      "leadStatus": "Lead status",
+      "stageId": "New stage",
+      "fromStageId": "Previous stage",
+      "status": "Deal status",
+      "value": "Deal value",
+      "netTotal": "Net total",
+      "count": "Number of leads"
+    },
+    "operators": {
+      "EQUALS": "is",
+      "NOT_EQUALS": "is not",
+      "IN": "is one of",
+      "IS_TRUE": "is yes",
+      "IS_FALSE": "is no",
+      "GREATER_THAN": "is greater than",
+      "LESS_THAN": "is less than",
+      "IS_SET": "is set"
+    },
+    "actions": {
+      "CREATE_TASK": "Create task",
+      "SET_LEAD_STATUS": "Set lead status",
+      "SET_LEAD_PRIORITY": "Set lead priority",
+      "ADD_TO_CAMPAIGN": "Add to campaign",
+      "NOTIFY": "Send notification"
+    },
+    "params": {
+      "title": "Task title",
+      "taskType": "Task type",
+      "dueInHours": "Due in (hours)",
+      "assignee": "Assignee",
+      "status": "Status",
+      "priority": "Priority",
+      "campaignId": "Campaign",
+      "recipient": "Recipient",
+      "message": "Message"
+    },
+    "people": {
+      "owner": "Lead owner",
+      "actor": "Who triggered it"
+    },
+    "dealStatus": {
+      "OPEN": "Open",
+      "WON": "Won",
+      "LOST": "Lost"
+    },
+    "runStatus": {
+      "QUEUED": "Queued",
+      "RUNNING": "Running",
+      "RETRYING": "Retrying",
+      "SUCCEEDED": "Succeeded",
+      "FAILED": "Failed",
+      "SKIPPED": "Skipped"
+    },
+    "skip": {
+      "LOOP_PROTECTION": "Skipped: already ran for this lead recently",
+      "RATE_LIMIT": "Skipped: hourly limit reached"
+    },
+    "templates": {
+      "positiveCall_name": "Follow up positive calls",
+      "positiveCall_description": "After a positive call, create a follow-up task for the caller and raise the priority.",
+      "positiveCall_task": "Follow up with '{{company}}'",
+      "proposalViewed_name": "Call when a proposal is opened",
+      "proposalViewed_description": "Notify the owner and schedule a call when the customer opens a proposal.",
+      "proposalViewed_message": "'{{company}}' just opened proposal '{{number}}'",
+      "proposalViewed_task": "Call '{{company}}' about proposal '{{number}}'",
+      "proposalAccepted_name": "Close won on acceptance",
+      "proposalAccepted_description": "Mark the lead won and create an onboarding task when a proposal is accepted.",
+      "proposalAccepted_task": "Start onboarding for '{{company}}'",
+      "leadAssigned_name": "Intro call for new leads",
+      "leadAssigned_description": "When a lead is assigned to someone, schedule an intro call for them.",
+      "leadAssigned_task": "Intro call: '{{company}}'"
     }
   }
 }

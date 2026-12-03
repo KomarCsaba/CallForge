@@ -1,10 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  CheckSquare, Flame, LayoutDashboard, LogOut, Megaphone, Phone, Settings, Users,
-  FileSignature, KanbanSquare, ScrollText,
-} from "lucide-react";
+import { CheckSquare, FileSignature, Flame, KanbanSquare, LayoutDashboard, LogOut, Megaphone, Phone, ScrollText, Settings, Users, Workflow } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { toast } from "sonner";
@@ -32,6 +29,7 @@ const NAV = [
   { href: "/campaigns", key: "campaigns", icon: Megaphone },
   { href: "/tasks", key: "tasks", icon: CheckSquare },
   { href: "/scripts", key: "scripts", icon: ScrollText },
+  { href: "/automations", key: "automations", icon: Workflow },
   { href: "/settings", key: "settings", icon: Settings },
 ] as const;
 

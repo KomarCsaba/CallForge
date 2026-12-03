@@ -79,6 +79,26 @@ development proxy runs with `compress: false` for the same reason.
 Task reminders come from a scheduled job (`TaskReminders`) that claims due tasks with
 `FOR UPDATE SKIP LOCKED` and marks them, so each task is reminded once even with several instances.
 
+## Automation
+
+The `automation` module listens to domain events (`CallCompleted`, `DealStageChanged`,
+`ProposalActivity`, `ProposalAccepted`, `LeadsAssigned`) with `@ApplicationModuleListener`, so
+event delivery itself is backed by the Modulith event publication registry. For each enabled rule
+whose trigger and conditions match, it inserts a row into `automation_runs`:
+
+* **Duplicates**: `UNIQUE (rule_id, event_key)`; a redelivered event inserts nothing.
+* **Loops**: actions can cause new events (setting a lead's status, assigning…). A rule acts on the
+  same lead at most once per `callforge.automation.cooldown` (10 min); later matches are stored as
+  `SKIPPED` with reason `LOOP_PROTECTION`.
+* **Limits**: at most `max-runs-per-hour` runs per workspace (`RATE_LIMIT`).
+
+A scheduled worker claims due runs with `FOR UPDATE SKIP LOCKED` (runs stuck in `RUNNING` for five
+minutes are reclaimed) and executes all of a run's actions in one transaction, as the rule's owner
+and under the workspace's row-level-security context, through the other modules' public services,
+so permissions and validation apply as for a person. A failure rolls the whole run back and it is
+retried with exponential backoff (`retry-base` · 2ⁿ) up to `max-attempts`, then marked `FAILED`;
+failed runs can be retried by hand from the run history.
+
 ## Frontend
 
 Next.js App Router with `[locale]` routing (`hu` is the default, plus `en`) via next-intl. All data

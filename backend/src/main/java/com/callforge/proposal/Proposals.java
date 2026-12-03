@@ -270,7 +270,8 @@ public class Proposals {
     }
 
     private ProposalActivity activity(Proposal p) {
-        return new ProposalActivity(p.getWorkspaceId(), p.getId(), p.getNumber(), p.getTitle(), p.getOwnerId(), p.getStatus());
+        return new ProposalActivity(p.getWorkspaceId(), p.getId(), p.getNumber(), p.getTitle(), p.getOwnerId(), p.getStatus(),
+                p.getLeadId(), p.getDealId());
     }
 
     private void validateDeal(WorkspaceAccess access, @Nullable UUID dealId, UUID leadId) {

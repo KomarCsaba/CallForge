@@ -36,7 +36,8 @@
     "language": "Nyelv",
     "pipeline": "Pipeline",
     "scripts": "Szkriptek",
-    "proposals": "Ajánlatok"
+    "proposals": "Ajánlatok",
+    "automations": "Automatizálás"
   },
   "auth": {
     "loginTitle": "Bejelentkezés",
@@ -600,7 +601,140 @@
       "PROPOSAL_VIEWED": "Az ügyfél megnyitotta az ajánlatot: {number} – {title}",
       "PROPOSAL_ACCEPTED": "Elfogadták az ajánlatot: {number} – {title}",
       "PROPOSAL_REJECTED": "Elutasították az ajánlatot: {number} – {title}",
-      "MEMBER_ADDED": "{by} hozzáadott a(z) {workspace} munkaterülethez ({role})"
+      "MEMBER_ADDED": "{by} hozzáadott a(z) {workspace} munkaterülethez ({role})",
+      "AUTOMATION": "{rule}: {message}"
+    }
+  },
+  "automations": {
+    "title": "Automatizálás",
+    "new": "Új szabály",
+    "newTitle": "Új automatizálási szabály",
+    "editTitle": "Szabály szerkesztése",
+    "intro": "Ha valami történik (véget ér egy hívás, továbblép egy üzlet, megnyitnak egy ajánlatot…) és a feltételek teljesülnek, a CallForge elvégzi helyetted a műveleteket. Egy szabály ugyanarra a leadre legfeljebb 10 percenként egyszer fut, a sikertelen futásokat automatikusan újrapróbálja.",
+    "empty": "Még nincs automatizálási szabály. Kezdd egy lenti sablonnal.",
+    "enabled": "Bekapcsolva",
+    "disabled": "Kikapcsolva",
+    "deleted": "Szabály törölve",
+    "confirmDelete": "Törlöd a szabályt? A futási előzményei is törlődnek.",
+    "stats": "{runs} futás · {failures, plural, =0 {nincs hiba} other {# hiba}}",
+    "when": "Ha",
+    "then": "Akkor",
+    "and": "és",
+    "name": "Név",
+    "description": "Leírás",
+    "trigger": "Esemény",
+    "conditions": "Feltételek (mindnek teljesülnie kell)",
+    "noConditions": "Nincs feltétel: a szabály minden ilyen eseménynél lefut.",
+    "addCondition": "Feltétel hozzáadása",
+    "removeCondition": "Feltétel törlése",
+    "field": "Mező",
+    "operator": "Művelet",
+    "value": "Érték",
+    "actionsTitle": "Műveletek",
+    "addAction": "Művelet hozzáadása",
+    "removeAction": "Művelet törlése",
+    "actionType": "Művelet",
+    "placeholdersHint": "A szövegekben használható a '{{company}}', ajánlatoknál a '{{number}}' is.",
+    "templatesTitle": "Sablonok",
+    "history": "Futási előzmények",
+    "filterRule": "Szűrés szabályra",
+    "filterStatus": "Szűrés állapotra",
+    "allRules": "Minden szabály",
+    "allStatuses": "Minden állapot",
+    "noRuns": "Még nem volt futás.",
+    "time": "Időpont",
+    "rule": "Szabály",
+    "status": "Állapot",
+    "outcome": "Eredmény",
+    "retry": "Újra",
+    "retryQueued": "A futás újra sorba állt",
+    "nextAttempt": "következő próbálkozás: {at}",
+    "triggers": {
+      "CALL_COMPLETED": "Hívás befejeződött",
+      "DEAL_STAGE_CHANGED": "Üzlet szakaszt váltott",
+      "PROPOSAL_VIEWED": "Az ügyfél megnyitotta az ajánlatot",
+      "PROPOSAL_ACCEPTED": "Ajánlat elfogadva",
+      "PROPOSAL_REJECTED": "Ajánlat elutasítva",
+      "LEADS_ASSIGNED": "Lead kiosztva"
+    },
+    "fields": {
+      "outcomeCode": "Hívás eredménye",
+      "positive": "Pozitív eredmény",
+      "reachedContact": "Elért személyt",
+      "campaignId": "Kampány",
+      "actorId": "Végrehajtó",
+      "ownerId": "Felelős",
+      "leadStatus": "Lead állapota",
+      "stageId": "Új szakasz",
+      "fromStageId": "Előző szakasz",
+      "status": "Üzlet állapota",
+      "value": "Üzlet értéke",
+      "netTotal": "Nettó összeg",
+      "count": "Leadek száma"
+    },
+    "operators": {
+      "EQUALS": "egyenlő",
+      "NOT_EQUALS": "nem egyenlő",
+      "IN": "egyike ezeknek",
+      "IS_TRUE": "igen",
+      "IS_FALSE": "nem",
+      "GREATER_THAN": "nagyobb mint",
+      "LESS_THAN": "kisebb mint",
+      "IS_SET": "ki van töltve"
+    },
+    "actions": {
+      "CREATE_TASK": "Feladat létrehozása",
+      "SET_LEAD_STATUS": "Lead állapotának beállítása",
+      "SET_LEAD_PRIORITY": "Lead prioritásának beállítása",
+      "ADD_TO_CAMPAIGN": "Hozzáadás kampányhoz",
+      "NOTIFY": "Értesítés küldése"
+    },
+    "params": {
+      "title": "Feladat címe",
+      "taskType": "Feladat típusa",
+      "dueInHours": "Határidő (óra múlva)",
+      "assignee": "Felelős",
+      "status": "Állapot",
+      "priority": "Prioritás",
+      "campaignId": "Kampány",
+      "recipient": "Címzett",
+      "message": "Üzenet"
+    },
+    "people": {
+      "owner": "Lead felelőse",
+      "actor": "Aki kiváltotta"
+    },
+    "dealStatus": {
+      "OPEN": "Nyitott",
+      "WON": "Megnyert",
+      "LOST": "Elvesztett"
+    },
+    "runStatus": {
+      "QUEUED": "Sorban áll",
+      "RUNNING": "Fut",
+      "RETRYING": "Újrapróbálás",
+      "SUCCEEDED": "Sikeres",
+      "FAILED": "Sikertelen",
+      "SKIPPED": "Kihagyva"
+    },
+    "skip": {
+      "LOOP_PROTECTION": "Kihagyva: erre a leadre nemrég már lefutott",
+      "RATE_LIMIT": "Kihagyva: elérte az óránkénti korlátot"
+    },
+    "templates": {
+      "positiveCall_name": "Pozitív hívások utánkövetése",
+      "positiveCall_description": "Pozitív hívás után utánkövetési feladat a hívónak és magasabb prioritás.",
+      "positiveCall_task": "Utánkövetés: '{{company}}'",
+      "proposalViewed_name": "Hívás ajánlat megnyitásakor",
+      "proposalViewed_description": "Értesítés a felelősnek és hívás ütemezése, amikor az ügyfél megnyitja az ajánlatot.",
+      "proposalViewed_message": "A(z) '{{company}}' megnyitotta a(z) '{{number}}' ajánlatot",
+      "proposalViewed_task": "Hívd fel: '{{company}}' – '{{number}}' ajánlat",
+      "proposalAccepted_name": "Megnyert elfogadáskor",
+      "proposalAccepted_description": "Elfogadott ajánlatnál a lead megnyert lesz, és bevezetési feladat készül.",
+      "proposalAccepted_task": "Bevezetés indítása: '{{company}}'",
+      "leadAssigned_name": "Bemutatkozó hívás új leadekhez",
+      "leadAssigned_description": "Ha egy leadet kiosztanak, bemutatkozó hívást ütemez az új felelősnek.",
+      "leadAssigned_task": "Bemutatkozó hívás: '{{company}}'"
     }
   }
 }

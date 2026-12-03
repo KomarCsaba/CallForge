@@ -71,3 +71,9 @@ callforge:
   secure-cookies: ${CALLFORGE_SECURE_COOKIES:false}
   calling:
     lock-duration: 20m
+  automation:
+    poll-interval: 2s          # how often due runs are picked up
+    cooldown: 10m              # a rule acts on the same lead at most once per cooldown (loop protection)
+    max-runs-per-hour: 500     # per workspace; further runs are recorded as skipped
+    max-attempts: 3            # failed runs are retried with exponential backoff
+    retry-base: 30s
