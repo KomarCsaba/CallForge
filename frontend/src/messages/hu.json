@@ -602,7 +602,10 @@
       "email_sent": "E-mail elküldve",
       "email_scheduled": "E-mail időzítve",
       "discovery_searched": "Lead-keresés",
-      "discovery_imported": "Leadek importálása keresésből"
+      "discovery_imported": "Leadek importálása keresésből",
+      "billing_checkout_started": "Előfizetés indítása",
+      "billing_subscription_changed": "Előfizetés módosult",
+      "billing_payment_failed": "Sikertelen fizetés"
     }
   },
   "notifications": {
@@ -625,7 +628,8 @@
       "PROPOSAL_REJECTED": "Elutasították az ajánlatot: {number} – {title}",
       "MEMBER_ADDED": "{by} hozzáadott a(z) {workspace} munkaterülethez ({role})",
       "AUTOMATION": "{rule}: {message}",
-      "EMAIL_REPLY": "A(z) {company} válaszolt az e-mailedre ({from})"
+      "EMAIL_REPLY": "A(z) {company} válaszolt az e-mailedre ({from})",
+      "BILLING_PAYMENT_FAILED": "Nem sikerült az előfizetés díjának beszedése. Frissítsd a fizetési módot."
     }
   },
   "automations": {
@@ -1039,6 +1043,43 @@
       "OUTDATED_JQUERY": "Elavult jQuery",
       "USES_FLASH": "Flash tartalom",
       "HEAVY_PAGE": "Nagy méretű oldal"
+    }
+  },
+  "billing": {
+    "title": "Előfizetés",
+    "manage": "Számlázás kezelése",
+    "currentPlan": "Jelenlegi csomag:",
+    "trialEnds": "a próbaidőszak vége: {date}",
+    "endsOn": "lemondva, megszűnik: {date}",
+    "pastDue": "Nem sikerült a legutóbbi fizetés. A csomagod egyelőre aktív, de frissítsd a fizetési módot a számlázás kezelésénél.",
+    "exempt": "Ehhez a munkaterülethez nem tartoznak csomagkorlátok.",
+    "leads": "Aktív leadek",
+    "members": "Felhasználók",
+    "unlimitedUsage": "{used} (korlátlan)",
+    "perMonth": "/ hó",
+    "leadLimit": "{count} lead",
+    "unlimitedLeads": "Korlátlan lead",
+    "seats": "{count, plural, one {# felhasználó} other {# felhasználó}}",
+    "paidFeatures": "Automatizálás, e-mail, lead-keresés, felhőhívás, AI-asszisztens",
+    "coreFeatures": "Hívás, kampányok, pipeline, ajánlatok",
+    "current": "Jelenlegi csomag",
+    "downgrade": "Lemondás",
+    "choose": "Váltás erre",
+    "startTrial": "Ingyenes próba indítása",
+    "ownerOnly": "Az előfizetést a munkaterület tulajdonosa kezeli.",
+    "checkoutSuccess": "Köszönjük! Az előfizetés néhány másodpercen belül aktiválódik.",
+    "plans": {
+      "FREE": "Free",
+      "PRO": "Pro",
+      "TEAM": "Team"
+    },
+    "status": {
+      "NONE": "—",
+      "TRIALING": "Próbaidőszak",
+      "ACTIVE": "Aktív",
+      "PAST_DUE": "Fizetés sikertelen",
+      "CANCELED": "Lemondva",
+      "INCOMPLETE": "Folyamatban"
     }
   }
 }

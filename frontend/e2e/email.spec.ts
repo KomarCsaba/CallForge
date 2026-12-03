@@ -7,7 +7,7 @@ test("a rep connects a mailbox, uses a template and schedules a follow-up", asyn
   await page.goto("/en/settings");
   const card = page.locator("#email");
   await card.getByRole("button", { name: "Connect Development outbox" }).click();
-  await expect(page.getByText("Mailbox connected")).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]").getByText("Mailbox connected")).toBeVisible();
   await expect(card.getByText("Development outbox")).toBeVisible();
 
   await card.getByRole("button", { name: "New template" }).click();

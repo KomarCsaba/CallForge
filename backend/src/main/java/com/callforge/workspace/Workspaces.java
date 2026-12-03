@@ -31,8 +31,11 @@ public class Workspaces {
     private final UserAccounts users;
     private final ApplicationEventPublisher events;
 
+    private final org.springframework.beans.factory.ObjectProvider<com.callforge.shared.PlanLimits> limits;
+
     Workspaces(WorkspaceRepository workspaces, WorkspaceMemberRepository members, UserAccounts users,
-               ApplicationEventPublisher events) {
+               ApplicationEventPublisher events, org.springframework.beans.factory.ObjectProvider<com.callforge.shared.PlanLimits> limits) {
+        this.limits = limits;
         this.workspaces = workspaces;
         this.members = members;
         this.users = users;
@@ -128,6 +131,7 @@ public class Workspaces {
         if (isMember(access.workspaceId(), user.id())) {
             throw new ConflictException("User is already a member of this workspace");
         }
+        limits.ifAvailable(l -> l.requireSeat(access.workspaceId()));
         WorkspaceMember m = members.save(new WorkspaceMember(access.workspaceId(), user.id(), role));
         audit(access, "member.added", "user", user.id(), Map.of("email", user.email(), "role", role.name()));
         events.publishEvent(new MemberAdded(access.workspaceId(), workspaces.findById(access.workspaceId()).orElseThrow().getName(),

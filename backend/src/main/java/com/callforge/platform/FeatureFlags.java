@@ -23,7 +23,11 @@ public class FeatureFlags {
     private final JdbcClient jdbc;
     private final ApplicationEventPublisher events;
 
-    FeatureFlags(JdbcClient jdbc, ApplicationEventPublisher events) {
+    private final org.springframework.beans.factory.ObjectProvider<com.callforge.shared.PlanLimits> limits;
+
+    FeatureFlags(JdbcClient jdbc, ApplicationEventPublisher events,
+                 org.springframework.beans.factory.ObjectProvider<com.callforge.shared.PlanLimits> limits) {
+        this.limits = limits;
         this.jdbc = jdbc;
         this.events = events;
     }
@@ -31,7 +35,22 @@ public class FeatureFlags {
     public record FlagView(Feature key, boolean enabled, @Nullable Instant updatedAt) {
     }
 
+    /** What the workspace may use: the operators' switches, narrowed by the workspace's subscription plan. */
     public Map<Feature, Boolean> forWorkspace(UUID workspaceId) {
+        Map<Feature, Boolean> result = switchedOn(workspaceId);
+        com.callforge.shared.PlanLimits plan = limits.getIfAvailable();
+        if (plan != null) {
+            for (String locked : plan.lockedFeatures(workspaceId)) known(locked, f -> result.put(f, false));
+        }
+        return result;
+    }
+
+    /** The operators' switches alone (platform default, then workspace override), ignoring the plan. */
+    public boolean isSwitchedOn(UUID workspaceId, Feature feature) {
+        return switchedOn(workspaceId).get(feature);
+    }
+
+    private Map<Feature, Boolean> switchedOn(UUID workspaceId) {
         Map<Feature, Boolean> result = new EnumMap<>(Feature.class);
         for (Feature f : Feature.values()) result.put(f, true);
         rows("select key, enabled, updated_at from feature_flags").forEach(r -> known(r.key(), f -> result.put(f, r.enabled())));
@@ -45,6 +64,9 @@ public class FeatureFlags {
 
     public void require(UUID workspaceId, Feature feature) {
         if (!isEnabled(workspaceId, feature)) {
+            if (isSwitchedOn(workspaceId, feature)) {
+                throw new ForbiddenException("plan-upgrade-required", "This feature is not included in your plan.");
+            }
             throw new ForbiddenException("feature-disabled", "This feature is not available in this workspace.");
         }
     }

@@ -602,7 +602,10 @@
       "email_sent": "E-mail sent",
       "email_scheduled": "E-mail scheduled",
       "discovery_searched": "Lead discovery search",
-      "discovery_imported": "Leads imported from discovery"
+      "discovery_imported": "Leads imported from discovery",
+      "billing_checkout_started": "Checkout started",
+      "billing_subscription_changed": "Subscription changed",
+      "billing_payment_failed": "Payment failed"
     }
   },
   "notifications": {
@@ -625,7 +628,8 @@
       "PROPOSAL_REJECTED": "Proposal declined: {number} – {title}",
       "MEMBER_ADDED": "{by} added you to {workspace} ({role})",
       "AUTOMATION": "{rule}: {message}",
-      "EMAIL_REPLY": "{company} replied to your e-mail ({from})"
+      "EMAIL_REPLY": "{company} replied to your e-mail ({from})",
+      "BILLING_PAYMENT_FAILED": "A subscription payment failed. Please update the payment method."
     }
   },
   "automations": {
@@ -1039,6 +1043,43 @@
       "OUTDATED_JQUERY": "Outdated jQuery",
       "USES_FLASH": "Flash content",
       "HEAVY_PAGE": "Large page"
+    }
+  },
+  "billing": {
+    "title": "Subscription",
+    "manage": "Manage billing",
+    "currentPlan": "Current plan:",
+    "trialEnds": "trial ends {date}",
+    "endsOn": "cancelled, ends {date}",
+    "pastDue": "The last payment failed. Your plan stays active for now; update the payment method under Manage billing.",
+    "exempt": "No plan limits apply to this workspace.",
+    "leads": "Active leads",
+    "members": "Members",
+    "unlimitedUsage": "{used} (unlimited)",
+    "perMonth": "/ month",
+    "leadLimit": "{count} leads",
+    "unlimitedLeads": "Unlimited leads",
+    "seats": "{count, plural, one {# user} other {# users}}",
+    "paidFeatures": "Automations, e-mail, lead discovery, cloud calling, AI assistant",
+    "coreFeatures": "Calling, campaigns, pipeline, proposals",
+    "current": "Current plan",
+    "downgrade": "Cancel",
+    "choose": "Switch to this plan",
+    "startTrial": "Start free trial",
+    "ownerOnly": "The workspace owner manages the subscription.",
+    "checkoutSuccess": "Thank you! The subscription becomes active within a few seconds.",
+    "plans": {
+      "FREE": "Free",
+      "PRO": "Pro",
+      "TEAM": "Team"
+    },
+    "status": {
+      "NONE": "—",
+      "TRIALING": "Trial",
+      "ACTIVE": "Active",
+      "PAST_DUE": "Payment failed",
+      "CANCELED": "Cancelled",
+      "INCOMPLETE": "Pending"
     }
   }
 }

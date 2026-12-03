@@ -86,8 +86,29 @@ async function request(path: string, options: RequestOptions, accept: string): P
     } catch {
       // not a problem+json body
     }
-    throw new ApiError(response.status, problem.code, problem.detail ?? problem.title ?? response.statusText,
+    const localized = problem.code ? LOCALIZED[problem.code]?.[pageLanguage()] : undefined;
+    throw new ApiError(response.status, problem.code, localized ?? problem.detail ?? problem.title ?? response.statusText,
       problem.errors);
   }
   return response;
 }
+
+function pageLanguage(): "hu" | "en" {
+  return typeof document !== "undefined" && document.documentElement.lang === "hu" ? "hu" : "en";
+}
+
+/** Error codes whose message the user acts on, in the page's language (the server answers in English). */
+const LOCALIZED: Record<string, { hu: string; en: string }> = {
+  "plan-limit-leads": {
+    hu: "Elérted a csomagod lead-korlátját. Válts nagyobb csomagra a Beállítások → Előfizetés alatt, vagy archiváld a felesleges leadeket.",
+    en: "Your plan's lead limit is reached. Upgrade under Settings → Subscription, or archive leads you no longer need.",
+  },
+  "plan-limit-seats": {
+    hu: "A csomagodban nincs több szabad felhasználói hely. Válts nagyobb csomagra a Beállítások → Előfizetés alatt.",
+    en: "Your plan has no free seat. Upgrade under Settings → Subscription.",
+  },
+  "plan-upgrade-required": {
+    hu: "Ez a funkció nem része a csomagodnak. Válts Pro vagy Team csomagra a Beállítások → Előfizetés alatt.",
+    en: "This feature is not included in your plan. Upgrade to Pro or Team under Settings → Subscription.",
+  },
+};

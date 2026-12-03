@@ -43,7 +43,11 @@ public class LeadImporter {
     private final CompanyRepository companies;
     private final ApplicationEventPublisher events;
 
-    LeadImporter(Leads leads, PhoneNumberRepository phones, CompanyRepository companies, ApplicationEventPublisher events) {
+    private final com.callforge.shared.PlanLimits limits;
+
+    LeadImporter(Leads leads, PhoneNumberRepository phones, CompanyRepository companies, ApplicationEventPublisher events,
+                 com.callforge.shared.PlanLimits limits) {
+        this.limits = limits;
         this.leads = leads;
         this.phones = phones;
         this.companies = companies;
@@ -82,6 +86,7 @@ public class LeadImporter {
 
         List<RowError> errors = new ArrayList<>();
         List<UUID> created = new ArrayList<>();
+        int capacity = limits.remainingLeads(access.workspaceId());
         int duplicates = 0, invalid = 0;
         int rowNumber = 1; // header is row 1, as in a spreadsheet
         for (List<String> row : data.rows()) {
@@ -110,6 +115,11 @@ public class LeadImporter {
             if (duplicate) {
                 duplicates++;
                 errors.add(new RowError(rowNumber, "Duplicate of an existing lead"));
+                continue;
+            }
+            if (created.size() >= capacity) {
+                invalid++;
+                errors.add(new RowError(rowNumber, "Plan lead limit reached"));
                 continue;
             }
             BigDecimal value = parseAmount(TabularData.cell(row, mapping.get(ImportField.ESTIMATED_VALUE)));

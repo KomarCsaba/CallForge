@@ -42,11 +42,14 @@ public class Leads {
     private final LeadQueries queries;
     private final Workspaces workspaces;
     private final ApplicationEventPublisher events;
+    private final com.callforge.shared.PlanLimits limits;
 
     Leads(CompanyRepository companies, ContactRepository contacts, PhoneNumberRepository phones,
           LeadRepository leads, LeadStatusChangeRepository statusHistory, SuppressionRepository suppression,
-          LeadQueries queries, Workspaces workspaces, ApplicationEventPublisher events) {
+          LeadQueries queries, Workspaces workspaces, ApplicationEventPublisher events,
+          com.callforge.shared.PlanLimits limits) {
         this.events = events;
+        this.limits = limits;
         this.companies = companies;
         this.contacts = contacts;
         this.phones = phones;
@@ -126,6 +129,7 @@ public class Leads {
     @Transactional
     public LeadDetails create(WorkspaceAccess access, CreateLead cmd) {
         access.require(Permission.MANAGE_OWN_LEADS);
+        limits.requireLeadCapacity(access.workspaceId(), 1);
         UUID ownerId = resolveOwner(access, cmd.ownerId());
         Lead lead = createInternal(access.workspaceId(), access.defaultRegion(), cmd, ownerId);
         announceAssignment(access, ownerId, List.of(lead), cmd.companyName());

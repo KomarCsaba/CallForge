@@ -53,5 +53,10 @@ Please do not open a public issue. Report vulnerabilities privately through GitH
   (so cloud metadata endpoints cannot be reached). Responses are capped at 2 MB and 10 seconds.
 * Business directory searches are limited per workspace and day and logged with source and criteria.
 
+* Stripe webhooks are accepted only with a valid `Stripe-Signature` (HMAC-SHA256 over the raw body, compared in
+  constant time, at most five minutes old); each event is applied once. The endpoint is exempt from CSRF and
+  answers 404 while billing is not configured. Card data never reaches CallForge: payment happens on Stripe's
+  pages. Only the workspace owner can start a checkout or open the billing portal.
+
 ## Planned
 Signed outgoing webhooks, WebAuthn/passkeys, and enforcing 2FA per workspace.

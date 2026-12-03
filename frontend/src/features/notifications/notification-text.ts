@@ -27,6 +27,7 @@ export function useNotificationText() {
           role: tRole.has(role) ? tRole(role as "OWNER") : role });
       }
       case "EMAIL_REPLY": return t("EMAIL_REPLY", { company: String(p.company ?? ""), from: String(p.from ?? "") });
+      case "BILLING_PAYMENT_FAILED": return t("BILLING_PAYMENT_FAILED");
       case "AUTOMATION": return t("AUTOMATION", { rule: String(p.rule ?? ""), message: String(p.message ?? "") });
       default: return n.type;
     }

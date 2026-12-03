@@ -89,6 +89,7 @@ export function useCan() {
     manageCampaigns: manager,
     assignLeads: manager,
     manageMembers: role === "OWNER" || role === "ADMIN",
+    manageBilling: role === "OWNER",
     manageWorkspace: role === "OWNER" || role === "ADMIN",
     makeCalls: !!role && role !== "VIEWER",
     editLeads: !!role && role !== "VIEWER",

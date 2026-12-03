@@ -1060,6 +1060,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/billing/portal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["checkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/automations": {
         parameters: {
             query?: never;
@@ -1756,6 +1788,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["session"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["overview_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2862,6 +2910,13 @@ export interface components {
             code: string;
             definition: components["schemas"]["OutcomeDefinition"];
         };
+        RedirectView: {
+            url: string;
+        };
+        CheckoutRequest: {
+            /** @enum {string} */
+            plan: "FREE" | "PRO" | "TEAM";
+        };
         TestRequest: {
             /** @enum {string} */
             trigger: "CALL_COMPLETED" | "DEAL_STAGE_CHANGED" | "PROPOSAL_VIEWED" | "PROPOSAL_ACCEPTED" | "PROPOSAL_REJECTED" | "LEADS_ASSIGNED";
@@ -3138,7 +3193,7 @@ export interface components {
             /** Format: uuid */
             workspaceId: string;
             /** @enum {string} */
-            type: "TASK_ASSIGNED" | "TASK_DUE" | "LEADS_ASSIGNED" | "PROPOSAL_VIEWED" | "PROPOSAL_ACCEPTED" | "PROPOSAL_REJECTED" | "MEMBER_ADDED" | "AUTOMATION" | "EMAIL_REPLY";
+            type: "TASK_ASSIGNED" | "TASK_DUE" | "LEADS_ASSIGNED" | "PROPOSAL_VIEWED" | "PROPOSAL_ACCEPTED" | "PROPOSAL_REJECTED" | "MEMBER_ADDED" | "AUTOMATION" | "EMAIL_REPLY" | "BILLING_PAYMENT_FAILED";
             params: {
                 [key: string]: unknown;
             };
@@ -3336,6 +3391,45 @@ export interface components {
             /** Format: int32 */
             versionNo: number;
             content: components["schemas"]["ScriptContent"];
+        };
+        BillingOverview: {
+            enabled: boolean;
+            enforced: boolean;
+            /** @enum {string} */
+            plan: "FREE" | "PRO" | "TEAM";
+            /** @enum {string} */
+            status: "NONE" | "TRIALING" | "ACTIVE" | "PAST_DUE" | "CANCELED" | "INCOMPLETE";
+            /** Format: date-time */
+            trialEndsAt?: string;
+            /** Format: date-time */
+            currentPeriodEnd?: string;
+            cancelAtPeriodEnd: boolean;
+            trialAvailable: boolean;
+            hasCustomer: boolean;
+            usage: components["schemas"]["Usage"];
+            plans: components["schemas"]["PlanView"][];
+        };
+        PlanView: {
+            /** @enum {string} */
+            plan: "FREE" | "PRO" | "TEAM";
+            /** Format: int32 */
+            monthlyPriceCents: number;
+            currency: string;
+            /** Format: int32 */
+            maxLeads?: number;
+            /** Format: int32 */
+            maxMembers: number;
+            features: string[];
+        };
+        Usage: {
+            /** Format: int64 */
+            leads: number;
+            /** Format: int32 */
+            maxLeads?: number;
+            /** Format: int64 */
+            members: number;
+            /** Format: int32 */
+            maxMembers: number;
         };
         PageRunView: {
             items: components["schemas"]["RunView"][];
@@ -5775,6 +5869,56 @@ export interface operations {
             };
         };
     };
+    portal: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RedirectView"];
+                };
+            };
+        };
+    };
+    checkout: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RedirectView"];
+                };
+            };
+        };
+    };
     list_4: {
         parameters: {
             query?: never;
@@ -6924,6 +7068,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SessionView"];
+                };
+            };
+        };
+    };
+    overview_1: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BillingOverview"];
                 };
             };
         };

@@ -95,6 +95,16 @@ callforge:
     check-interval: 5s
     # Never enable in production: lets the website check reach private networks (tests only).
     allow-private-addresses: false
+  billing:
+    # Stripe. Billing (plans, limits, upgrades) is on only when all four are set; otherwise nothing is limited.
+    # Webhook endpoint: <public-base-url>/api/v1/public/webhooks/stripe with the events checkout.session.completed,
+    # customer.subscription.created/updated/deleted and invoice.payment_failed.
+    stripe:
+      secret-key: ${CALLFORGE_STRIPE_SECRET_KEY:}
+      webhook-secret: ${CALLFORGE_STRIPE_WEBHOOK_SECRET:}
+      price-pro: ${CALLFORGE_STRIPE_PRICE_PRO:}
+      price-team: ${CALLFORGE_STRIPE_PRICE_TEAM:}
+    trial-days: ${CALLFORGE_BILLING_TRIAL_DAYS:14}
   platform:
     # Comma-separated e-mail addresses of the accounts that may use the operator console.
     operator-emails: ${CALLFORGE_PLATFORM_OPERATORS:}

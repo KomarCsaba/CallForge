@@ -34,7 +34,9 @@ class SecurityConfig {
                         .requestMatchers("/actuator/prometheus").permitAll() // only exposed on the internal network by Caddy
                         .anyRequest().authenticated())
                 // SPA mode: token in the XSRF-TOKEN cookie, echoed back in the X-XSRF-TOKEN header.
-                .csrf(csrf -> csrf.spa())
+                .csrf(csrf -> csrf.spa()
+                        // Server-to-server callbacks authenticated by their own signature.
+                        .ignoringRequestMatchers("/api/v1/public/webhooks/**"))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                         .sessionFixation(f -> f.changeSessionId()))
                 .securityContext(c -> c.securityContextRepository(securityContextRepository()))

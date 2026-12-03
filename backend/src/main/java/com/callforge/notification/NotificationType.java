@@ -10,5 +10,6 @@ public enum NotificationType {
     PROPOSAL_REJECTED,
     MEMBER_ADDED,
     AUTOMATION,
-    EMAIL_REPLY
+    EMAIL_REPLY,
+    BILLING_PAYMENT_FAILED
 }

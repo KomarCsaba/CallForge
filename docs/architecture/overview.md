@@ -131,6 +131,19 @@ The page is parsed with jsoup and scored from 100 down; a score below 70 counts 
 Importing creates leads through the lead module's API (source `discovery:<directory>`, owner = the
 importing user), skips companies that became leads meanwhile, and can enqueue them into a campaign.
 
+## Billing
+
+`subscriptions` mirrors each workspace's Stripe subscription; a workspace without a row is on Free.
+`Billing` implements `shared.PlanLimits`, which the lead module (lead creation, import), the workspace
+module (adding members) and `FeatureFlags` (paid features) consult, so none of them depends on billing.
+Limits apply only when Stripe is configured and the `BILLING` flag is on for the workspace.
+
+Upgrades go through Stripe Checkout (a customer is created once per workspace, with an idempotency key)
+and everything else through the Customer Portal. The webhook at `/api/v1/public/webhooks/stripe` verifies
+the `Stripe-Signature` HMAC (five-minute tolerance), records the event id in `billing_events` in the same
+transaction as its effect (redeliveries are no-ops), and ignores subscription events older than the last
+one applied. `ACTIVE`, `TRIALING` and `PAST_DUE` keep the paid plan; anything else means Free.
+
 ## Platform administration
 
 The `platform` module serves the operator console under `/api/v1/platform/**`. Operators are the

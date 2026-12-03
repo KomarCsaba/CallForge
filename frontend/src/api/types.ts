@@ -127,3 +127,7 @@ export interface WebsiteAnalysis {
   pageBytes?: number; title?: string; description?: string; generator?: string; copyrightYear?: number; jqueryVersion?: string;
   certificateExpiresAt?: string; score: number; issues: { code: string; severity: "HIGH" | "MEDIUM" | "LOW" }[];
 }
+export type BillingOverview = S["BillingOverview"];
+export type BillingPlan = BillingOverview["plan"];
+export type BillingPlanView = S["PlanView"];
+export type BillingRedirect = S["RedirectView"];
