@@ -30,6 +30,21 @@ class User extends AbstractEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "totp_secret")
+    private String totpSecret;
+
+    @Column(name = "totp_pending_secret")
+    private String totpPendingSecret;
+
+    @Column(name = "totp_enabled_at")
+    private Instant totpEnabledAt;
+
+    @Column(name = "totp_last_step")
+    private Long totpLastStep;
+
+    @Column(name = "password_changed_at")
+    private Instant passwordChangedAt;
+
     @Version
     private long version;
 
@@ -54,6 +69,42 @@ class User extends AbstractEntity {
         this.fullName = fullName.trim();
         this.locale = locale;
         this.updatedAt = Instant.now();
+    }
+
+    String getTotpSecret() { return totpSecret; }
+    String getTotpPendingSecret() { return totpPendingSecret; }
+    boolean isTotpEnabled() { return totpEnabledAt != null && totpSecret != null; }
+    long getTotpLastStep() { return totpLastStep == null ? Long.MIN_VALUE : totpLastStep; }
+
+    void beginTotpEnrolment(String encryptedSecret) {
+        this.totpPendingSecret = encryptedSecret;
+        this.updatedAt = Instant.now();
+    }
+
+    void enableTotp(long acceptedStep) {
+        this.totpSecret = totpPendingSecret;
+        this.totpPendingSecret = null;
+        this.totpEnabledAt = Instant.now();
+        this.totpLastStep = acceptedStep;
+        this.updatedAt = Instant.now();
+    }
+
+    void disableTotp() {
+        this.totpSecret = null;
+        this.totpPendingSecret = null;
+        this.totpEnabledAt = null;
+        this.totpLastStep = null;
+        this.updatedAt = Instant.now();
+    }
+
+    void acceptTotpStep(long step) {
+        this.totpLastStep = step;
+    }
+
+    void changePassword(String newHash) {
+        this.passwordHash = newHash;
+        this.passwordChangedAt = Instant.now();
+        this.updatedAt = this.passwordChangedAt;
     }
 
     UserSummary toSummary() {

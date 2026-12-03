@@ -14,6 +14,7 @@ import { Field, Input, Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/misc";
 import { PipelineSettingsCard } from "@/features/pipeline/pipeline-settings";
 import { BrandingCard } from "@/features/proposals/branding-card";
+import { AuditLogCard, SecurityCard } from "./security-settings";
 import { useCan, useCurrentWorkspace, useMe, useMembers, useOutcomes } from "@/features/shared/hooks";
 
 export function SettingsView() {
@@ -28,6 +29,8 @@ export function SettingsView() {
       {can.manageCampaigns ? <OutcomesCard /> : null}
       {can.manageWorkspace ? <PipelineSettingsCard /> : null}
       {can.manageWorkspace ? <BrandingCard /> : null}
+      <SecurityCard />
+      {can.manageWorkspace ? <AuditLogCard /> : null}
     </div>
   );
 }

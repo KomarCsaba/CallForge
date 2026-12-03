@@ -26,6 +26,8 @@ public abstract class IntegrationTest {
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
+        // Many sign-ups from one "IP" during a test run; the limiter itself has a unit test.
+        registry.add("callforge.security.rate-limit.auth-per-minute", () -> 100_000);
         if (POSTGRES != null) {
             registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
             registry.add("spring.datasource.username", POSTGRES::getUsername);

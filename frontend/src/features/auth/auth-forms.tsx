@@ -19,23 +19,43 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+interface LoginResponse { user?: UserSummary; mfaRequired: boolean }
+
+/** Maps auth errors (bad credentials, lockout, rate limit) to a translated message. */
+function authError(e: unknown, t: (key: string, values?: Record<string, number>) => string): string {
+  if (e instanceof ApiError) {
+    if (e.status === 401) return t("invalidCredentials");
+    if (e.code === "account-locked") return t("locked");
+    if (e.status === 429) return t("rateLimited");
+  }
+  return (e as Error).message;
+}
+
 export function LoginForm() {
   const t = useTranslations("auth");
   const router = useRouter();
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
+  const [mfa, setMfa] = useState(false);
   const form = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema) });
+
+  const done = () => {
+    queryClient.clear();
+    router.replace("/dashboard");
+  };
 
   const onSubmit = form.handleSubmit(async (values) => {
     setError(null);
     try {
-      await api<UserSummary>("/auth/login", { method: "POST", body: values, workspace: false });
-      queryClient.clear();
-      router.replace("/dashboard");
+      const res = await api<LoginResponse>("/auth/login", { method: "POST", body: values, workspace: false });
+      if (res.mfaRequired) setMfa(true);
+      else done();
     } catch (e) {
-      setError(e instanceof ApiError && e.status === 401 ? t("invalidCredentials") : (e as Error).message);
+      setError(authError(e, t));
     }
   });
+
+  if (mfa) return <MfaForm onDone={done} onRestart={() => { setMfa(false); form.resetField("password"); }} />;
 
   return (
     <Card>
@@ -54,6 +74,55 @@ export function LoginForm() {
         <p className="text-center text-sm text-muted-foreground">
           {t("noAccount")} <Link href="/signup" className="font-medium text-primary hover:underline">{t("signup")}</Link>
         </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function MfaForm({ onDone, onRestart }: { onDone: () => void; onRestart: () => void }) {
+  const t = useTranslations("auth");
+  const [recovery, setRecovery] = useState(false);
+  const [value, setValue] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      await api<LoginResponse>("/auth/login/mfa", {
+        method: "POST", workspace: false, body: recovery ? { recoveryCode: value } : { code: value },
+      });
+      onDone();
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 401 ? t("invalidCode") : authError(err, t));
+      setValue("");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardContent className="space-y-4 p-6">
+        <h1 className="text-lg font-semibold">{t("mfaTitle")}</h1>
+        <p className="text-sm text-muted-foreground">{recovery ? t("recoveryHint") : t("mfaHint")}</p>
+        <form onSubmit={submit} className="space-y-4">
+          <Field label={recovery ? t("recoveryCode") : t("code")} htmlFor="mfa-code">
+            <Input id="mfa-code" key={recovery ? "r" : "c"} autoFocus required value={value} onChange={(e) => setValue(e.target.value)}
+                   autoComplete="one-time-code" inputMode={recovery ? "text" : "numeric"}
+                   pattern={recovery ? undefined : "[0-9 ]{6,7}"} maxLength={recovery ? 20 : 7} />
+          </Field>
+          {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
+          <Button type="submit" className="w-full" disabled={busy}>{t("verify")}</Button>
+        </form>
+        <div className="flex justify-between text-sm">
+          <button type="button" className="text-primary hover:underline" onClick={() => { setRecovery(!recovery); setValue(""); setError(null); }}>
+            {recovery ? t("useApp") : t("useRecovery")}
+          </button>
+          <button type="button" className="text-muted-foreground hover:underline" onClick={onRestart}>{t("back")}</button>
+        </div>
       </CardContent>
     </Card>
   );

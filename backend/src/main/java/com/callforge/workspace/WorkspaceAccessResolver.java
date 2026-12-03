@@ -2,6 +2,7 @@ package com.callforge.workspace;
 
 import com.callforge.shared.BadRequestException;
 import com.callforge.shared.ForbiddenException;
+import com.callforge.shared.TenantContext;
 import com.callforge.shared.UserPrincipal;
 import org.springframework.core.MethodParameter;
 import org.springframework.security.core.Authentication;
@@ -47,7 +48,10 @@ class WorkspaceAccessResolver implements HandlerMethodArgumentResolver {
             throw new BadRequestException("Malformed " + WorkspaceAccess.HEADER + " header");
         }
         // Same response for "does not exist" and "not a member" to avoid leaking workspace ids.
-        return workspaces.access(workspaceId, user.id())
+        WorkspaceAccess access = workspaces.access(workspaceId, user.id())
                 .orElseThrow(() -> new ForbiddenException("No access to this workspace"));
+        // From here on, database connections of this request are confined to the workspace (RLS).
+        TenantContext.set(access.workspaceId());
+        return access;
     }
 }

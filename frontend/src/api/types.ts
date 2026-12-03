@@ -72,3 +72,7 @@ export const IMPORT_FIELDS = [
   "COUNTRY", "INDUSTRY", "ESTIMATED_VALUE", "NOTES",
 ] as const;
 export type ImportField = (typeof IMPORT_FIELDS)[number];
+export type SecurityStatus = S["SecurityStatus"];
+export type TotpSetup = S["TotpSetup"];
+export type AuditEntry = S["AuditEntry"];
+export type AuditPage = S["PageAuditEntry"];

@@ -85,7 +85,8 @@ class ApiSecurityTest extends IntegrationTest {
                 .andExpect(status().isUnauthorized());
         mvc.perform(post("/api/v1/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"%s\",\"password\":\"correct-horse-battery\"}".formatted(email.toUpperCase())))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(email));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.user.email").value(email))
+                .andExpect(jsonPath("$.mfaRequired").value(false));
     }
 
     @Test

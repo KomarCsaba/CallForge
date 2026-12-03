@@ -56,6 +56,16 @@ public class UserAccounts {
         return user.toSummary();
     }
 
+    /** Changes the password after checking the current one. */
+    @Transactional
+    public void changePassword(UUID id, String currentPassword, String newPassword) {
+        User user = users.findById(id).orElseThrow();
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new com.callforge.shared.BadRequestException("The current password is not correct");
+        }
+        user.changePassword(passwordEncoder.encode(newPassword));
+    }
+
     static String normalizeLocale(String locale) {
         return "en".equalsIgnoreCase(locale) ? "en" : "hu";
     }

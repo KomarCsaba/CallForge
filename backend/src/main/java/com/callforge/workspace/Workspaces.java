@@ -2,6 +2,7 @@ package com.callforge.workspace;
 
 import com.callforge.identity.UserAccounts;
 import com.callforge.identity.UserSummary;
+import com.callforge.shared.AuditEvent;
 import com.callforge.shared.BadRequestException;
 import com.callforge.shared.ConflictException;
 import com.callforge.shared.ForbiddenException;
@@ -91,6 +92,8 @@ public class Workspaces {
         validateSettings(region, currency, timezone);
         Workspace w = workspaces.findById(access.workspaceId()).orElseThrow();
         w.update(name, region, currency, timezone);
+        audit(access, "workspace.updated", "workspace", access.workspaceId(),
+                Map.of("name", name, "region", region, "currency", currency, "timezone", timezone));
         return toSummary(w, access.role());
     }
 
@@ -105,6 +108,7 @@ public class Workspaces {
             throw new ConflictException("User is already a member of this workspace");
         }
         WorkspaceMember m = members.save(new WorkspaceMember(access.workspaceId(), user.id(), role));
+        audit(access, "member.added", "user", user.id(), Map.of("email", user.email(), "role", role.name()));
         return new MemberSummary(user.id(), user.email(), user.fullName(), role, null, m.getJoinedAt());
     }
 
@@ -119,6 +123,7 @@ public class Workspaces {
                 guardOwnerAssignment(access, WorkspaceRole.OWNER);
                 ensureAnotherOwner(access.workspaceId());
             }
+            audit(access, "member.role_changed", "user", userId, Map.of("from", m.getRole().name(), "to", role.name()));
             m.changeRole(role);
         }
         m.setDailyCallGoal(dailyCallGoal);
@@ -134,6 +139,11 @@ public class Workspaces {
             ensureAnotherOwner(access.workspaceId());
         }
         members.delete(m);
+        audit(access, "member.removed", "user", userId, Map.of("role", m.getRole().name()));
+    }
+
+    private void audit(WorkspaceAccess access, String action, String entityType, UUID entityId, Map<String, ?> detail) {
+        events.publishEvent(AuditEvent.workspace(access.workspaceId(), access.userId(), action, entityType, entityId, detail));
     }
 
     private void guardOwnerAssignment(WorkspaceAccess access, WorkspaceRole role) {

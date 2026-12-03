@@ -10,7 +10,20 @@ Please do not open a public issue. Report vulnerabilities privately through GitH
 * Server-side sessions (Spring Session JDBC) with an `HttpOnly`, `SameSite=Lax` cookie, `Secure` in production.
 * CSRF protection for every state-changing request (double-submit cookie, SPA mode).
 * Content-Security-Policy, HSTS (Caddy), `X-Content-Type-Options`, a strict referrer policy.
-* Tenant isolation: every query is filtered by workspace, and resources of other workspaces respond with 404.
+* Tenant isolation, twice: every query is filtered by workspace (resources of other workspaces respond
+  with 404), and PostgreSQL row-level security confines the database connection of a workspace request
+  to that workspace, so a query that forgets its filter still cannot read or write another tenant's
+  rows. See [ADR 0004](docs/adr/0004-row-level-security.md).
+* Optional TOTP two-factor authentication (RFC 6238) with ten single-use recovery codes (stored as
+  SHA-256 hashes). TOTP secrets are encrypted with AES-256-GCM (`CALLFORGE_ENCRYPTION_KEY`), codes
+  cannot be replayed, and the second step allows five attempts within five minutes.
+* Account lockout: five failed sign-ins within 15 minutes lock the e-mail address for 15 minutes, whether or
+  not an account exists (no enumeration). Per-IP rate limits on sign-in, sign-up and public links (HTTP 429).
+* Changing the password or enabling 2FA signs out every other session of the account.
+* An append-only audit log of sign-ins, failed attempts, 2FA changes, member and role changes, workspace
+  changes and data exports, with IP address and user agent. Owners and admins see it in Settings;
+  every user sees their own account activity.
+* Full workspace data export (CSV in a ZIP) for owners and admins, with spreadsheet formula injection defused.
 * Role-based permissions per workspace (owner, admin, manager, sales rep, viewer).
 * Input validation (Bean Validation), and errors as RFC 9457 problem details without stack traces.
 * A suppression list ("do not call") enforced by the calling engine.
@@ -21,5 +34,4 @@ Please do not open a public issue. Report vulnerabilities privately through GitH
   are marked `noindex`.
 
 ## Planned
-TOTP two-factor authentication, PostgreSQL row-level security as a second isolation layer,
-an audit log, login rate limiting and account lockout, and signed outgoing webhooks.
+Signed outgoing webhooks, WebAuthn/passkeys, and enforcing 2FA per workspace.

@@ -40,6 +40,15 @@ class ApiExceptionHandler {
         return problem(HttpStatus.UNAUTHORIZED, "invalid-credentials", e.getMessage());
     }
 
+    @ExceptionHandler(TooManyRequestsException.class)
+    org.springframework.http.ResponseEntity<ProblemDetail> tooManyRequests(TooManyRequestsException e) {
+        ProblemDetail pd = problem(HttpStatus.TOO_MANY_REQUESTS, e.code(), e.getMessage());
+        long seconds = Math.max(1, e.retryAfter().toSeconds());
+        pd.setProperty("retryAfterSeconds", seconds);
+        return org.springframework.http.ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(org.springframework.http.HttpHeaders.RETRY_AFTER, String.valueOf(seconds)).body(pd);
+    }
+
     @ExceptionHandler(BadRequestException.class)
     ProblemDetail badRequest(BadRequestException e) {
         return problem(HttpStatus.BAD_REQUEST, "bad-request", e.getMessage());

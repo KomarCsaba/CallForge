@@ -57,6 +57,16 @@ springdoc:
   packages-to-scan: com.callforge
 
 callforge:
+  # Encrypts TOTP secrets at rest. Required in production; any long random string.
+  encryption-key: ${CALLFORGE_ENCRYPTION_KEY:}
+  security:
+    login:
+      max-failures: 5
+      window: 15m
+      lock-duration: 15m
+    rate-limit:
+      auth-per-minute: ${CALLFORGE_RATE_LIMIT_AUTH:30}
+      public-per-minute: 120
   public-base-url: ${CALLFORGE_PUBLIC_URL:http://localhost:3000}
   secure-cookies: ${CALLFORGE_SECURE_COOKIES:false}
   calling:

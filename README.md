@@ -12,6 +12,7 @@ The UI is in Hungarian and English and works on desktop and mobile.
 | Area | What works |
 |---|---|
 | **Accounts & teams** | Sign-up creates a workspace. Members have roles (owner, admin, manager, sales rep, viewer) with a permission matrix and per-rep daily call goals. Profile language. |
+| **Security & compliance** | TOTP two-factor authentication with recovery codes, account lockout and rate limits, password change that signs out other sessions, PostgreSQL row-level security, an audit log, and a full CSV/ZIP data export. See [SECURITY.md](SECURITY.md). |
 | **Leads** | Companies, contacts and multiple phone numbers (normalised to E.164). Status, priority, owner, estimated value, notes and status history. Server-side search, filter, sort and paging. Bulk assign, status change, archive and add-to-campaign. |
 | **Import** | CSV, TSV or XLSX upload (up to 20,000 rows) with delimiter and encoding detection. Columns are mapped automatically from Hungarian or English headers. Duplicates are detected by phone number and company name. Optionally adds the leads straight to a campaign. Errors can be downloaded as CSV. |
 | **Campaigns** | Offer, goals, retry rules (max attempts, retry delay in business days), assigned reps, status. Queue statistics and analytics: funnel, outcome breakdown and a best-time-to-call heatmap. |
@@ -76,7 +77,8 @@ cd frontend && npx playwright install chromium && npm run e2e
 ## Production
 
 1. Point a domain at the server.
-2. In `.env`, set `CALLFORGE_DOMAIN`, a strong `POSTGRES_PASSWORD`, and `CALLFORGE_PUBLIC_URL=https://<domain>`.
+2. In `.env`, set `CALLFORGE_DOMAIN`, a strong `POSTGRES_PASSWORD`, `CALLFORGE_PUBLIC_URL=https://<domain>`
+   and `CALLFORGE_ENCRYPTION_KEY` (for example `openssl rand -base64 32`; keep it stable).
 3. Start the stack:
 
    ```bash
@@ -91,7 +93,7 @@ Back up the `postgres-data` volume, for example with a nightly `pg_dump`.
 
 ```
 backend/          Spring Boot 4 · Spring Modulith · JPA + jOOQ · Flyway
-  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,analytics,shared}
+  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,compliance,analytics,shared}
 frontend/         Next.js 16 · React 19 · Tailwind 4 · TanStack Query/Table · next-intl
   src/app/[locale]/…   routes        src/features/…   feature UI        src/messages/   hu / en
   e2e/            Playwright + axe
@@ -113,4 +115,4 @@ The specification defines more modules than this first iteration covers. Not bui
 * **Cloud calling** (VoIP provider, recording, transcription). The data model already has `CallMode.CLOUD`.
 * **AI assistant** (call summaries, next-step suggestions) and **automation rules**.
 * **Billing** (plans, seats) and **platform administration**.
-* Realtime updates over SSE, TOTP two-factor authentication, PostgreSQL row-level security, audit log, login rate limiting, and webhooks.
+* Realtime updates over SSE, and webhooks.
