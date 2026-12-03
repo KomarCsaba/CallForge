@@ -1,5 +1,7 @@
 package com.callforge.lead;
 
+import org.jspecify.annotations.Nullable;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -19,63 +21,63 @@ public final class LeadCommands {
     }
 
     public record CreateLead(@NotBlank @Size(max = 300) String companyName,
-                             @Size(max = 150) String industry,
-                             CompanySize size,
-                             @Size(max = 500) String website,
-                             @Size(max = 150) String city,
-                             @Size(max = 2) String country,
-                             @Size(max = 300) String addressLine,
-                             @Size(max = 200) String contactName,
-                             @Size(max = 150) String jobTitle,
-                             @Email @Size(max = 320) String email,
-                             @Size(max = 50) String phone,
-                             @Size(max = 150) String source,
-                             @Min(0) @Max(3) Integer priority,
-                             @PositiveOrZero BigDecimal estimatedValue,
-                             UUID ownerId,
-                             String notes) {
+                             @Size(max = 150) @Nullable String industry,
+                             @Nullable CompanySize size,
+                             @Size(max = 500) @Nullable String website,
+                             @Size(max = 150) @Nullable String city,
+                             @Size(max = 2) @Nullable String country,
+                             @Size(max = 300) @Nullable String addressLine,
+                             @Size(max = 200) @Nullable String contactName,
+                             @Size(max = 150) @Nullable String jobTitle,
+                             @Email @Size(max = 320) @Nullable String email,
+                             @Size(max = 50) @Nullable String phone,
+                             @Size(max = 150) @Nullable String source,
+                             @Min(0) @Max(3) @Nullable Integer priority,
+                             @PositiveOrZero @Nullable BigDecimal estimatedValue,
+                             @Nullable UUID ownerId,
+                             @Nullable String notes) {
     }
 
     public record UpdateLead(@NotBlank @Size(max = 300) String companyName,
-                             @Size(max = 150) String industry,
-                             CompanySize size,
-                             @Size(max = 500) String website,
-                             @Size(max = 150) String city,
-                             @Size(max = 2) String country,
-                             @Size(max = 300) String addressLine,
-                             LeadStatus status,
+                             @Size(max = 150) @Nullable String industry,
+                             @Nullable CompanySize size,
+                             @Size(max = 500) @Nullable String website,
+                             @Size(max = 150) @Nullable String city,
+                             @Size(max = 2) @Nullable String country,
+                             @Size(max = 300) @Nullable String addressLine,
+                             @Nullable LeadStatus status,
                              @Min(0) @Max(3) int priority,
-                             @PositiveOrZero BigDecimal estimatedValue,
-                             @Size(max = 150) String source,
-                             UUID ownerId,
+                             @PositiveOrZero @Nullable BigDecimal estimatedValue,
+                             @Size(max = 150) @Nullable String source,
+                             @Nullable UUID ownerId,
                              boolean doNotContact,
-                             String notes,
-                             Instant nextContactAt) {
+                             @Nullable String notes,
+                             @Nullable Instant nextContactAt) {
     }
 
     public record UpsertContact(@NotBlank @Size(max = 200) String fullName,
-                                @Size(max = 150) String jobTitle,
-                                @Email @Size(max = 320) String email,
+                                @Size(max = 150) @Nullable String jobTitle,
+                                @Email @Size(max = 320) @Nullable String email,
                                 boolean decisionMaker,
                                 boolean primary) {
     }
 
-    public record AddPhone(@NotBlank @Size(max = 50) String value, @Size(max = 50) String label, UUID contactId,
+    public record AddPhone(@NotBlank @Size(max = 50) String value, @Size(max = 50) @Nullable String label, @Nullable UUID contactId,
                            boolean primary) {
     }
 
     public enum BulkAction { ASSIGN, SET_STATUS, ARCHIVE, UNARCHIVE, SET_PRIORITY }
 
-    public record BulkUpdate(List<UUID> leadIds, BulkAction action, UUID ownerId, LeadStatus status, Integer priority) {
+    public record BulkUpdate(List<UUID> leadIds, BulkAction action, @Nullable UUID ownerId, @Nullable LeadStatus status, @Nullable Integer priority) {
     }
 
-    public record LeadFilter(String query, LeadStatus status, UUID ownerId, Boolean unassigned, boolean archived,
-                             String sort, boolean ascending) {
+    public record LeadFilter(@Nullable String query, @Nullable LeadStatus status, @Nullable UUID ownerId, @Nullable Boolean unassigned, boolean archived,
+                             @Nullable String sort, boolean ascending) {
     }
 
     /** Applied by the calling module after a call outcome has been recorded. */
     public record CallResult(UUID workspaceId, UUID leadId, UUID userId, Instant calledAt, boolean reachedContact,
-                             LeadStatus newStatus, boolean suppress, boolean invalidNumber, String dialedE164,
-                             Instant nextContactAt) {
+                             @Nullable LeadStatus newStatus, boolean suppress, boolean invalidNumber, @Nullable String dialedE164,
+                             @Nullable Instant nextContactAt) {
     }
 }

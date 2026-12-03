@@ -1,5 +1,7 @@
 package com.callforge.workspace;
 
+import org.jspecify.annotations.Nullable;
+
 import com.callforge.identity.SessionLogin;
 import com.callforge.identity.UserAccounts;
 import com.callforge.identity.UserSummary;
@@ -39,7 +41,7 @@ class WorkspaceController {
                          @NotBlank @Size(min = 10, max = 128) String password,
                          @NotBlank @Size(max = 200) String fullName,
                          @NotBlank @Size(max = 200) String workspaceName,
-                         String locale) {
+                         @Nullable String locale) {
     }
 
     record MeResponse(UserSummary user, List<WorkspaceSummary> workspaces) {
@@ -100,7 +102,7 @@ class WorkspaceController {
         return workspaces.addMember(access, body.email(), body.role());
     }
 
-    record UpdateMemberRequest(WorkspaceRole role, @Min(0) Integer dailyCallGoal) {
+    record UpdateMemberRequest(@Nullable WorkspaceRole role, @Min(0) @Nullable Integer dailyCallGoal) {
     }
 
     @PatchMapping("/workspace/members/{userId}")

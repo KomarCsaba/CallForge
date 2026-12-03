@@ -1,5 +1,7 @@
 package com.callforge.lead;
 
+import org.jspecify.annotations.Nullable;
+
 import com.callforge.lead.LeadCommands.AddPhone;
 import com.callforge.lead.LeadCommands.BulkUpdate;
 import com.callforge.lead.LeadCommands.CreateLead;
@@ -68,7 +70,7 @@ class LeadController {
         return leads.update(access, id, body);
     }
 
-    record NotesRequest(String notes) {
+    record NotesRequest(@Nullable String notes) {
     }
 
     @PutMapping("/{id}/notes")

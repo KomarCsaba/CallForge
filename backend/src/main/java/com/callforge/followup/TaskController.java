@@ -1,5 +1,7 @@
 package com.callforge.followup;
 
+import org.jspecify.annotations.Nullable;
+
 import com.callforge.workspace.WorkspaceAccess;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -39,8 +41,8 @@ class TaskController {
         return tasks.forLead(access, leadId);
     }
 
-    record CreateTaskRequest(UUID leadId, @NotNull TaskType type, @NotBlank @Size(max = 300) String title,
-                             @NotNull Instant dueAt, UUID assignedTo) {
+    record CreateTaskRequest(@Nullable UUID leadId, @NotNull TaskType type, @NotBlank @Size(max = 300) String title,
+                             @NotNull Instant dueAt, @Nullable UUID assignedTo) {
     }
 
     @PostMapping("/tasks")
@@ -49,7 +51,7 @@ class TaskController {
         return tasks.create(access, body.leadId(), body.type(), body.title(), body.dueAt(), body.assignedTo());
     }
 
-    record UpdateTaskRequest(@Size(max = 300) String title, Instant dueAt, UUID assignedTo, Boolean completed) {
+    record UpdateTaskRequest(@Size(max = 300) @Nullable String title, @Nullable Instant dueAt, @Nullable UUID assignedTo, @Nullable Boolean completed) {
     }
 
     @PatchMapping("/tasks/{id}")

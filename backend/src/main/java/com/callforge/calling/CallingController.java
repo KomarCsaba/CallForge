@@ -1,5 +1,7 @@
 package com.callforge.calling;
 
+import org.jspecify.annotations.Nullable;
+
 import com.callforge.calling.CallingEngine.CallView;
 import com.callforge.calling.CallingEngine.CompleteCall;
 import com.callforge.calling.CallingEngine.NextLeadResponse;
@@ -82,7 +84,7 @@ class CallingController {
 
     // ------------------------------------------------------------------ campaign queue
 
-    record EnqueueRequest(List<UUID> leadIds, String q, LeadStatus status, UUID ownerId, Boolean unassigned) {
+    record EnqueueRequest(@Nullable List<UUID> leadIds, @Nullable String q, @Nullable LeadStatus status, @Nullable UUID ownerId, @Nullable Boolean unassigned) {
     }
 
     record EnqueueResult(int added) {

@@ -1,5 +1,7 @@
 package com.callforge.calling;
 
+import org.jspecify.annotations.Nullable;
+
 import com.callforge.campaign.CampaignView;
 import com.callforge.campaign.Campaigns;
 import com.callforge.lead.LeadCommands.CallResult;
@@ -35,26 +37,26 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class CallingEngine {
 
-    public record SessionView(UUID id, UUID campaignId, Instant startedAt, Instant endedAt, long completedCalls) {
+    public record SessionView(UUID id, UUID campaignId, Instant startedAt, @Nullable Instant endedAt, long completedCalls) {
     }
 
-    public record CallView(UUID id, UUID leadId, UUID campaignId, UUID userId, String phone, CallMode mode,
-                           Instant startedAt, Instant endedAt, Integer durationSeconds, UUID outcomeId,
-                           String outcomeCode, String notes) {
+    public record CallView(UUID id, UUID leadId, @Nullable UUID campaignId, UUID userId, @Nullable String phone, CallMode mode,
+                           Instant startedAt, @Nullable Instant endedAt, @Nullable Integer durationSeconds, @Nullable UUID outcomeId,
+                           @Nullable String outcomeCode, @Nullable String notes) {
     }
 
     /** What the calling screen shows: the claimed lead, its history and queue progress. */
-    public record NextLead(UUID queueItemId, int attempts, int maxAttempts, LeadDetails lead, PhoneView dialPhone,
+    public record NextLead(UUID queueItemId, int attempts, int maxAttempts, LeadDetails lead, @Nullable PhoneView dialPhone,
                            List<CallView> history, QueueStats queue) {
     }
 
-    public record NextLeadResponse(NextLead item, QueueStats queue) {
+    public record NextLeadResponse(@Nullable NextLead item, QueueStats queue) {
     }
 
-    public record StartCall(UUID leadId, UUID sessionId, UUID queueItemId, String phone, CallMode mode) {
+    public record StartCall(UUID leadId, @Nullable UUID sessionId, @Nullable UUID queueItemId, @Nullable String phone, @Nullable CallMode mode) {
     }
 
-    public record CompleteCall(UUID outcomeId, String notes, Integer durationSeconds, Instant callbackAt) {
+    public record CompleteCall(UUID outcomeId, @Nullable String notes, @Nullable Integer durationSeconds, @Nullable Instant callbackAt) {
     }
 
     private final CallQueue queue;

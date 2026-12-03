@@ -1,5 +1,7 @@
 package com.callforge.analytics;
 
+import org.jspecify.annotations.Nullable;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -20,7 +22,7 @@ public final class AnalyticsViews {
     }
 
     public record Dashboard(PeriodCounts today, PeriodCounts week, PeriodCounts month, PeriodCounts previousMonthToDate,
-                            long myCallsToday, Integer myDailyGoal, long activeCampaigns, long overdueTasks,
+                            long myCallsToday, @Nullable Integer myDailyGoal, long activeCampaigns, long overdueTasks,
                             long tasksToday, List<DayPoint> daily, List<RepStats> leaderboard) {
     }
 

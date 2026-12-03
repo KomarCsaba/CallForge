@@ -1,0 +1,46 @@
+// Aliases over the types generated from the backend's OpenAPI document (npm run api:types).
+import type { components } from "./schema";
+
+type S = components["schemas"];
+
+export type UserSummary = S["UserSummary"];
+export type WorkspaceSummary = S["WorkspaceSummary"];
+export type MeResponse = S["MeResponse"];
+export type MemberSummary = S["MemberSummary"];
+export type WorkspaceRole = WorkspaceSummary["role"];
+export type LeadSummary = S["LeadSummary"];
+export type LeadPage = S["PageLeadSummary"];
+export type LeadDetails = S["LeadDetails"];
+export type LeadStatus = LeadDetails["status"];
+export type CreateLead = S["CreateLead"];
+export type UpdateLead = S["UpdateLead"];
+export type ContactView = S["ContactView"];
+export type PhoneView = S["PhoneView"];
+export type BulkUpdate = S["BulkUpdate"];
+export type ImportPreview = S["Preview"];
+export type ImportResult = S["Result"];
+export type CampaignView = S["CampaignView"];
+export type CampaignCommand = S["CampaignCommand"];
+export type CampaignStatus = CampaignView["status"];
+export type OutcomeView = S["OutcomeView"];
+export type OutcomeDefinition = S["OutcomeDefinition"];
+export type SessionView = S["SessionView"];
+export type NextLeadResponse = S["NextLeadResponse"];
+export type NextLead = S["NextLead"];
+export type CallView = S["CallView"];
+export type QueueStats = S["QueueStats"];
+export type TaskView = S["TaskView"];
+export type UpcomingTasks = S["UpcomingTasks"];
+export type TaskType = TaskView["type"];
+export type Dashboard = S["Dashboard"];
+export type CampaignAnalytics = S["CampaignAnalytics"];
+
+export const LEAD_STATUSES: LeadStatus[] = [
+  "NEW", "ATTEMPTED", "CONTACTED", "INTERESTED", "PROPOSAL_REQUESTED", "WON", "LOST", "DISQUALIFIED",
+];
+export const ROLES: WorkspaceRole[] = ["OWNER", "ADMIN", "MANAGER", "SALES_REP", "VIEWER"];
+export const IMPORT_FIELDS = [
+  "COMPANY_NAME", "CONTACT_NAME", "JOB_TITLE", "EMAIL", "PHONE", "PHONE_2", "WEBSITE", "CITY", "ADDRESS",
+  "COUNTRY", "INDUSTRY", "ESTIMATED_VALUE", "NOTES",
+] as const;
+export type ImportField = (typeof IMPORT_FIELDS)[number];
