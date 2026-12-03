@@ -23,6 +23,7 @@ The UI is in Hungarian and English and works on desktop and mobile.
 | **Proposals** | Line items with per-line discount and mixed VAT rates, live totals, numbering per workspace (`CF-2026-0001`). Sending freezes an immutable version and renders a PDF (with your branding). The customer opens a public link, downloads the PDF and accepts or declines a specific version; acceptance closes the linked deal as won. Every view and decision is logged. |
 | **Notifications** | In-app notifications for assigned tasks and leads, task reminders shortly before they are due, proposal views and decisions, and new workspace memberships. Delivered live over Server-Sent Events (fanned out across instances with PostgreSQL `LISTEN/NOTIFY`), which also refresh open dashboards when a colleague logs a call. |
 | **Automation** | Rules of the form *when* (call completed, deal moved, proposal opened/accepted/declined, lead assigned) *if* (conditions on outcome, stage, owner, value…) *then* (create task, set status or priority, add to campaign, notify). Runs are queued in PostgreSQL and executed by a `SKIP LOCKED` worker with retries and exponential backoff, a full run history with manual retry, duplicate protection per event, a per-lead cooldown against loops and an hourly cap per workspace. Ready-made templates. |
+| **Platform administration** | Operator console (`/admin`) for the accounts listed in `CALLFORGE_PLATFORM_OPERATORS`, with mandatory 2FA: platform usage and daily calls, system health (database, event delivery, automation queue, sessions, lockouts), workspaces with usage figures and suspension, accounts with disabling (ends all sessions), feature flags platform-wide and per workspace, support tickets and abuse reports (users file them from any page and see the reply), and an operator log. Operators see aggregates, not leads or calls; every operator action also lands in the affected workspace's audit log. |
 | **Dashboard** | Calls, contacts and positive outcomes for today, this week and this month compared with the previous period. 30-day chart, progress towards the daily goal, and a team leaderboard. |
 
 ## Quick start (Docker)
@@ -70,7 +71,9 @@ Frontend lint, types and unit tests (Vitest):
 cd frontend && npm run lint && npm run typecheck && npm test
 ```
 
-End-to-end and accessibility tests (Playwright + axe) need the backend running on :8080:
+End-to-end and accessibility tests (Playwright + axe) need the backend running on :8080, started with
+`CALLFORGE_PLATFORM_OPERATORS=operator@callforge.test CALLFORGE_PLATFORM_REQUIRE_2FA=false` for the
+operator-console test:
 
 ```bash
 cd frontend && npx playwright install chromium && npm run e2e
@@ -95,7 +98,7 @@ Back up the `postgres-data` volume, for example with a nightly `pg_dump`.
 
 ```
 backend/          Spring Boot 4 · Spring Modulith · JPA + jOOQ · Flyway
-  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,notification,automation,compliance,analytics,shared}
+  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,notification,automation,platform,compliance,analytics,shared}
 frontend/         Next.js 16 · React 19 · Tailwind 4 · TanStack Query/Table · next-intl
   src/app/[locale]/…   routes        src/features/…   feature UI        src/messages/   hu / en
   e2e/            Playwright + axe

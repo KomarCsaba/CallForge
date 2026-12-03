@@ -33,6 +33,12 @@ class Workspace extends AbstractEntity {
     @Version
     private long version;
 
+    @Column(name = "suspended_at")
+    private Instant suspendedAt;
+
+    @Column(name = "suspended_reason")
+    private String suspendedReason;
+
     protected Workspace() {
     }
 
@@ -49,6 +55,20 @@ class Workspace extends AbstractEntity {
         this.updatedAt = Instant.now();
     }
 
+    void suspend(String reason) {
+        this.suspendedAt = Instant.now();
+        this.suspendedReason = reason;
+        this.updatedAt = suspendedAt;
+    }
+
+    void reactivate() {
+        this.suspendedAt = null;
+        this.suspendedReason = null;
+        this.updatedAt = Instant.now();
+    }
+
+    Instant getSuspendedAt() { return suspendedAt; }
+    String getSuspendedReason() { return suspendedReason; }
     String getName() { return name; }
     String getDefaultRegion() { return defaultRegion; }
     String getCurrency() { return currency; }

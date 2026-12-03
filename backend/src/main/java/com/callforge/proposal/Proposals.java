@@ -1,5 +1,8 @@
 package com.callforge.proposal;
 
+import com.callforge.platform.Feature;
+import com.callforge.platform.FeatureFlags;
+
 import com.callforge.lead.LeadViews.ContactView;
 import com.callforge.lead.LeadViews.LeadDetails;
 import com.callforge.lead.Leads;
@@ -58,10 +61,12 @@ public class Proposals {
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final ApplicationEventPublisher publisher;
+    private final FeatureFlags features;
 
     Proposals(ProposalRepository proposals, ProposalVersionRepository versions, ProposalEventRepository events,
               BrandingRepository branding, Leads leads, Pipelines pipelines, ProposalPdf pdf, JdbcClient jdbc,
-              JsonMapper json, ApplicationEventPublisher publisher) {
+              JsonMapper json, ApplicationEventPublisher publisher, FeatureFlags features) {
+        this.features = features;
         this.proposals = proposals;
         this.versions = versions;
         this.events = events;
@@ -93,6 +98,7 @@ public class Proposals {
     @Transactional
     public ProposalDetails create(WorkspaceAccess access, CreateProposal cmd) {
         access.require(Permission.MANAGE_OWN_LEADS);
+        features.require(access.workspaceId(), Feature.PROPOSALS);
         if (!leads.exists(access.workspaceId(), cmd.leadId())) throw new NotFoundException("Lead", cmd.leadId());
         validateDeal(access, cmd.dealId(), cmd.leadId());
         BrandingView brand = branding(access.workspaceId());

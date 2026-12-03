@@ -2,6 +2,7 @@ package com.callforge.workspace;
 
 import org.jspecify.annotations.Nullable;
 
+import com.callforge.identity.PlatformOperators;
 import com.callforge.identity.SessionLogin;
 import com.callforge.identity.UserAccounts;
 import com.callforge.identity.UserSummary;
@@ -30,8 +31,10 @@ class WorkspaceController {
     private final Workspaces workspaces;
     private final UserAccounts users;
     private final SessionLogin sessionLogin;
+    private final PlatformOperators operators;
 
-    WorkspaceController(Workspaces workspaces, UserAccounts users, SessionLogin sessionLogin) {
+    WorkspaceController(Workspaces workspaces, UserAccounts users, SessionLogin sessionLogin, PlatformOperators operators) {
+        this.operators = operators;
         this.workspaces = workspaces;
         this.users = users;
         this.sessionLogin = sessionLogin;
@@ -44,7 +47,7 @@ class WorkspaceController {
                          @Nullable String locale) {
     }
 
-    record MeResponse(UserSummary user, List<WorkspaceSummary> workspaces) {
+    record MeResponse(UserSummary user, List<WorkspaceSummary> workspaces, boolean platformOperator) {
     }
 
     /** Creates the user, their first workspace and logs them in, atomically. */
@@ -54,13 +57,13 @@ class WorkspaceController {
         Workspaces.Signup result = workspaces.signup(body.email(), body.password(), body.fullName(),
                 body.workspaceName(), body.locale());
         sessionLogin.login(result.user(), request, response);
-        return new MeResponse(result.user(), List.of(result.workspace()));
+        return new MeResponse(result.user(), List.of(result.workspace()), operators.isOperator(result.user().email()));
     }
 
     @GetMapping("/me")
     MeResponse me(@AuthenticationPrincipal UserPrincipal principal) {
         UserSummary user = users.findById(principal.id()).orElseThrow();
-        return new MeResponse(user, workspaces.forUser(principal.id()));
+        return new MeResponse(user, workspaces.forUser(principal.id()), operators.isOperator(user.email()));
     }
 
     record ProfileRequest(@NotBlank @Size(max = 200) String fullName, @NotBlank String locale) {

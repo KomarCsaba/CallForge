@@ -7,6 +7,7 @@ import com.callforge.shared.BadRequestException;
 import com.callforge.shared.ConflictException;
 import com.callforge.shared.ForbiddenException;
 import com.callforge.shared.NotFoundException;
+import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -71,6 +72,26 @@ public class Workspaces {
         return members.findById(new WorkspaceMember.Id(workspaceId, userId))
                 .flatMap(m -> workspaces.findById(workspaceId).map(w -> new WorkspaceAccess(
                         workspaceId, userId, m.getRole(), w.getDefaultRegion(), w.getCurrency(), w.getTimezone())));
+    }
+
+    /** Suspended workspaces are closed to their members until a platform operator reactivates them. */
+    public boolean isSuspended(UUID workspaceId) {
+        return workspaces.findById(workspaceId).map(w -> w.getSuspendedAt() != null).orElse(false);
+    }
+
+    /** Platform administration: suspends or reactivates a workspace (reason null = reactivate). */
+    @Transactional
+    public void setSuspended(UUID workspaceId, @Nullable String reason, UUID operatorId) {
+        Workspace w = workspaces.findById(workspaceId).orElseThrow(() -> new NotFoundException("Workspace", workspaceId));
+        if (reason == null) {
+            if (w.getSuspendedAt() == null) return;
+            w.reactivate();
+            events.publishEvent(AuditEvent.workspace(workspaceId, operatorId, "platform.workspace_reactivated", "workspace", workspaceId, Map.of()));
+        } else {
+            w.suspend(reason);
+            events.publishEvent(AuditEvent.workspace(workspaceId, operatorId, "platform.workspace_suspended", "workspace", workspaceId,
+                    Map.of("reason", reason)));
+        }
     }
 
     public boolean isMember(UUID workspaceId, UUID userId) {
@@ -173,6 +194,6 @@ public class Workspaces {
     }
 
     private static WorkspaceSummary toSummary(Workspace w, WorkspaceRole role) {
-        return new WorkspaceSummary(w.getId(), w.getName(), w.getDefaultRegion(), w.getCurrency(), w.getTimezone(), role);
+        return new WorkspaceSummary(w.getId(), w.getName(), w.getDefaultRegion(), w.getCurrency(), w.getTimezone(), role, w.getSuspendedAt());
     }
 }

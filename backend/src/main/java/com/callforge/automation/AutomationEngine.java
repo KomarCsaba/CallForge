@@ -16,6 +16,8 @@ import com.callforge.lead.LeadsAssigned;
 import com.callforge.notification.NotificationType;
 import com.callforge.notification.Notifications;
 import com.callforge.pipeline.DealStageChanged;
+import com.callforge.platform.Feature;
+import com.callforge.platform.FeatureFlags;
 import com.callforge.proposal.ProposalAccepted;
 import com.callforge.proposal.ProposalActivity;
 import com.callforge.shared.Ids;
@@ -72,13 +74,14 @@ class AutomationEngine {
     private final CallingEngine calling;
     private final Notifications notifications;
     private final TransactionTemplate tx;
+    private final FeatureFlags features;
     private final Duration cooldown;
     private final int maxRunsPerHour;
     private final int maxAttempts;
     private final Duration retryBase;
 
     AutomationEngine(JdbcClient jdbc, JsonMapper json, Automations automations, Workspaces workspaces, Leads leads,
-                     Tasks tasks, CallingEngine calling, Notifications notifications, TransactionTemplate tx,
+                     Tasks tasks, CallingEngine calling, Notifications notifications, TransactionTemplate tx, FeatureFlags features,
                      @Value("${callforge.automation.cooldown:10m}") Duration cooldown,
                      @Value("${callforge.automation.max-runs-per-hour:500}") int maxRunsPerHour,
                      @Value("${callforge.automation.max-attempts:3}") int maxAttempts,
@@ -92,6 +95,7 @@ class AutomationEngine {
         this.calling = calling;
         this.notifications = notifications;
         this.tx = tx;
+        this.features = features;
         this.cooldown = cooldown;
         this.maxRunsPerHour = maxRunsPerHour;
         this.maxAttempts = maxAttempts;
@@ -148,7 +152,7 @@ class AutomationEngine {
     void trigger(UUID workspaceId, TriggerType trigger, String eventKey, @Nullable UUID subjectId, Map<String, Object> facts) {
         List<RuleView> rules = jdbc.sql("select * from automation_rules where workspace_id = ? and trigger_type = ? and enabled")
                 .param(workspaceId).param(trigger.name()).query(automations::rule).list();
-        if (rules.isEmpty()) return;
+        if (rules.isEmpty() || !features.isEnabled(workspaceId, Feature.AUTOMATIONS)) return;
         enrich(workspaceId, facts);
         for (RuleView rule : rules) {
             if (!Conditions.failing(rule.conditions(), facts).isEmpty()) continue;

@@ -71,6 +71,10 @@ callforge:
   secure-cookies: ${CALLFORGE_SECURE_COOKIES:false}
   calling:
     lock-duration: 20m
+  platform:
+    # Comma-separated e-mail addresses of the accounts that may use the operator console.
+    operator-emails: ${CALLFORGE_PLATFORM_OPERATORS:}
+    require-2fa: ${CALLFORGE_PLATFORM_REQUIRE_2FA:true}
   automation:
     poll-interval: 2s          # how often due runs are picked up
     cooldown: 10m              # a rule acts on the same lead at most once per cooldown (loop protection)

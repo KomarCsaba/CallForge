@@ -37,7 +37,8 @@
     "pipeline": "Pipeline",
     "scripts": "Szkriptek",
     "proposals": "Ajánlatok",
-    "automations": "Automatizálás"
+    "automations": "Automatizálás",
+    "admin": "Platform admin"
   },
   "auth": {
     "loginTitle": "Bejelentkezés",
@@ -65,7 +66,8 @@
     "useRecovery": "Helyreállító kódot használok",
     "useApp": "Alkalmazás kódját használom",
     "back": "Vissza",
-    "invalidCode": "A kód érvénytelen."
+    "invalidCode": "A kód érvénytelen.",
+    "disabled": "Ezt a fiókot letiltották. A részletekért fordulj az ügyfélszolgálathoz."
   },
   "status": {
     "NEW": "Új",
@@ -580,7 +582,20 @@
       "member_role_changed": "Szerepkör módosítva",
       "member_removed": "Tag eltávolítva",
       "workspace_updated": "Munkaterület módosítva",
-      "workspace_exported": "Adatexport"
+      "workspace_exported": "Adatexport",
+      "platform_workspace_suspended": "A CallForge csapata felfüggesztette",
+      "platform_workspace_reactivated": "A CallForge csapata visszaállította",
+      "platform_workspace_viewed": "A CallForge csapata megtekintette (csak összesített adatok)",
+      "platform_feature_changed": "A CallForge csapata funkciót módosított",
+      "platform_user_disabled": "A CallForge csapata letiltotta a fiókot",
+      "platform_user_enabled": "A CallForge csapata engedélyezte a fiókot",
+      "auth_login_disabled": "Elutasított belépés: letiltott fiók",
+      "support_ticket_submitted": "Hibabejelentés elküldve",
+      "automation_created": "Automatizálási szabály létrehozva",
+      "automation_updated": "Automatizálási szabály módosítva",
+      "automation_deleted": "Automatizálási szabály törölve",
+      "automation_enabled": "Automatizálási szabály bekapcsolva",
+      "automation_disabled": "Automatizálási szabály kikapcsolva"
     }
   },
   "notifications": {
@@ -735,6 +750,144 @@
       "leadAssigned_name": "Bemutatkozó hívás új leadekhez",
       "leadAssigned_description": "Ha egy leadet kiosztanak, bemutatkozó hívást ütemez az új felelősnek.",
       "leadAssigned_task": "Bemutatkozó hívás: '{{company}}'"
+    }
+  },
+  "support": {
+    "open": "Hiba bejelentése",
+    "title": "Hiba bejelentése",
+    "description": "Jelezz hibát, kérdezz, küldj visszajelzést vagy jelents visszaélést a CallForge csapatának.",
+    "category": "Típus",
+    "subject": "Tárgy",
+    "body": "Részletek",
+    "send": "Küldés",
+    "sent": "Köszönjük, megkaptuk a bejelentésedet.",
+    "abuseHint": "Írd le, mi történt, és ha tudod, az érintett telefonszámot vagy céget.",
+    "previous": "Korábbi bejelentéseid",
+    "reply": "Válasz",
+    "categories": {
+      "BUG": "Hiba",
+      "QUESTION": "Kérdés",
+      "FEEDBACK": "Visszajelzés",
+      "ABUSE": "Visszaélés"
+    },
+    "statuses": {
+      "OPEN": "Nyitott",
+      "IN_PROGRESS": "Folyamatban",
+      "RESOLVED": "Megoldva"
+    },
+    "suspendedTitle": "A(z) {name} munkaterület fel van függesztve",
+    "suspendedBody": "A CallForge csapata felfüggesztette ezt a munkaterületet, ezért az adatai most nem használhatók. Semmi sem törlődött. Vedd fel velünk a kapcsolatot a rendezéshez."
+  },
+  "admin": {
+    "title": "Platformadminisztráció",
+    "intro": "Üzemeltetői konzol a teljes platformhoz. Összesített adatokat és fiókadatokat látsz, az ügyfelek leadjeit és hívásait nem; minden itteni művelet naplózódik, az érintett munkaterület saját naplójában is.",
+    "notOperator": "Ez az oldal csak a platform üzemeltetőinek érhető el.",
+    "needs2fa": "Az üzemeltetőknek a konzol használata előtt be kell kapcsolniuk a kétlépcsős azonosítást (Beállítások → Biztonság).",
+    "tabs": {
+      "overview": "Áttekintés",
+      "workspaces": "Munkaterületek",
+      "users": "Fiókok",
+      "features": "Funkciókapcsolók",
+      "tickets": "Bejelentések",
+      "log": "Üzemeltetői napló"
+    },
+    "stats": {
+      "workspaces": "Munkaterületek",
+      "workspacesHint": "{active} aktív 30 napon belül · {suspended} felfüggesztve",
+      "users": "Fiókok",
+      "usersHint": "{signups} új 30 napon belül · {disabled} letiltva",
+      "calls": "Mai hívások",
+      "callsHint": "{calls} az elmúlt 30 napban",
+      "tickets": "Nyitott bejelentések",
+      "leads": "Összesen {leads} lead"
+    },
+    "callsByDay": "Hívások naponta, elmúlt 30 nap",
+    "health": {
+      "title": "Rendszerállapot",
+      "status": {
+        "UP": "Rendben",
+        "WARNING": "Figyelmeztetés",
+        "DEGRADED": "Romlott"
+      },
+      "database": "Adatbázis",
+      "latency": "{ms} ms",
+      "schema": "Séma verzió",
+      "uptime": "Üzemidő",
+      "memory": "Memória",
+      "events": "Eseménykézbesítés",
+      "eventsValue": "{pending} függőben · {stuck} elakadt",
+      "automation": "Automatizálás",
+      "automationValue": "{queue} sorban · {failed} sikertelen (24 óra)",
+      "sessions": "Aktív munkamenetek",
+      "locked": "Zárolt bejelentkezések",
+      "checked": "Ellenőrizve"
+    },
+    "searchWorkspaces": "Keresés név vagy tag e-mail alapján",
+    "allWorkspaces": "Minden munkaterület",
+    "active": "Aktív",
+    "suspended": "Felfüggesztve",
+    "workspace": "Munkaterület",
+    "owner": "Tulajdonos",
+    "members": "Tagok",
+    "leads": "Leadek",
+    "calls30": "Hívások (30 nap)",
+    "lastCall": "Utolsó hívás",
+    "status": "Állapot",
+    "viewAudited": "A munkaterület megnyitása bekerült a naplójába.",
+    "automationRules": "Automatizálási szabályok",
+    "proposals": "Ajánlatok",
+    "openTickets": "Nyitott bejelentések",
+    "useDefault": "Platform alapértelmezés",
+    "on": "Be",
+    "off": "Ki",
+    "suspendReason": "A felfüggesztés oka",
+    "suspendHint": "A tagok azonnal elveszítik a hozzáférést; adat nem törlődik.",
+    "suspend": "Munkaterület felfüggesztése",
+    "reactivate": "Visszaállítás",
+    "suspendedBecause": "Felfüggesztve: {reason}",
+    "suspendedToast": "Munkaterület felfüggesztve",
+    "reactivatedToast": "Munkaterület visszaállítva",
+    "searchUsers": "Keresés név vagy e-mail alapján",
+    "user": "Fiók",
+    "registered": "Regisztrált",
+    "lastLogin": "Utolsó belépés",
+    "workspacesCount": "Munkaterületek",
+    "operator": "Üzemeltető",
+    "disabled": "Letiltva",
+    "disable": "Letiltás",
+    "enable": "Engedélyezés",
+    "disableTitle": "Fiók letiltása",
+    "disableHint": "{email} mindenhonnan kijelentkezik, és amíg nem engedélyezed újra, nem tud belépni.",
+    "reason": "Indoklás",
+    "disabledToast": "Fiók letiltva",
+    "enabledToast": "Fiók engedélyezve",
+    "featuresTitle": "Funkciókapcsolók",
+    "featuresHint": "Platformszintű alapértelmezések. Egyes munkaterületeknél a munkaterület részleteinél felülírhatók.",
+    "features": {
+      "AUTOMATIONS": "Automatizálás",
+      "PROPOSALS": "Ajánlatok",
+      "EMAIL": "E-mail",
+      "LEAD_DISCOVERY": "Leadkeresés",
+      "CLOUD_CALLING": "Felhőalapú hívás",
+      "AI_ASSISTANT": "AI asszisztens",
+      "BILLING": "Számlázás"
+    },
+    "allStatuses": "Minden állapot",
+    "allCategories": "Minden típus",
+    "noTickets": "Nincs bejelentés.",
+    "page": "Oldal",
+    "replyToUser": "Válasz a felhasználónak",
+    "replyHint": "A felhasználó a bejelentése mellett látja ezt a választ.",
+    "logHint": "A platform üzemeltetőinek minden művelete, a legújabbal kezdve.",
+    "actions": {
+      "platform_workspace_suspended": "Munkaterület felfüggesztve",
+      "platform_workspace_reactivated": "Munkaterület visszaállítva",
+      "platform_workspace_viewed": "Munkaterület megtekintve",
+      "platform_user_disabled": "Fiók letiltva",
+      "platform_user_enabled": "Fiók engedélyezve",
+      "platform_feature_changed": "Munkaterület funkciója módosítva",
+      "platform_feature_default_changed": "Funkció alapértelmezése módosítva",
+      "platform_ticket_updated": "Bejelentés frissítve"
     }
   }
 }

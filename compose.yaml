@@ -27,6 +27,7 @@ services:
       CALLFORGE_PUBLIC_URL: ${CALLFORGE_PUBLIC_URL:-http://localhost:8000}
       CALLFORGE_SECURE_COOKIES: ${CALLFORGE_SECURE_COOKIES:-false}
       CALLFORGE_ENCRYPTION_KEY: ${CALLFORGE_ENCRYPTION_KEY:-}
+      CALLFORGE_PLATFORM_OPERATORS: ${CALLFORGE_PLATFORM_OPERATORS:-}
     depends_on:
       postgres:
         condition: service_healthy

@@ -45,6 +45,12 @@ class User extends AbstractEntity {
     @Column(name = "password_changed_at")
     private Instant passwordChangedAt;
 
+    @Column(name = "disabled_at")
+    private Instant disabledAt;
+
+    @Column(name = "disabled_reason")
+    private String disabledReason;
+
     @Version
     private long version;
 
@@ -105,6 +111,22 @@ class User extends AbstractEntity {
         this.passwordHash = newHash;
         this.passwordChangedAt = Instant.now();
         this.updatedAt = this.passwordChangedAt;
+    }
+
+    void disable(String reason) {
+        this.disabledAt = Instant.now();
+        this.disabledReason = reason;
+        this.updatedAt = disabledAt;
+    }
+
+    void enable() {
+        this.disabledAt = null;
+        this.disabledReason = null;
+        this.updatedAt = Instant.now();
+    }
+
+    boolean isDisabled() {
+        return disabledAt != null;
     }
 
     UserSummary toSummary() {

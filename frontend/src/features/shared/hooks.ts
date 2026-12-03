@@ -68,6 +68,19 @@ export function useOutcomes() {
   });
 }
 
+/** Features switched on for the current workspace (platform flags); everything counts as on until loaded. */
+export function useFeatures() {
+  const ws = useWorkspaceStore((s) => s.workspaceId);
+  const { data } = useQuery({
+    queryKey: ["features", ws],
+    queryFn: () => api<Record<string, boolean>>("/workspace/features"),
+    enabled: !!ws,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  return (key: string) => data?.[key] !== false;
+}
+
 /** Client-side mirror of the backend permission matrix, used only to hide unavailable actions. */
 export function useCan() {
   const role = useCurrentWorkspace()?.role;

@@ -26,6 +26,7 @@ function authError(e: unknown, t: (key: string, values?: Record<string, number>)
   if (e instanceof ApiError) {
     if (e.status === 401) return t("invalidCredentials");
     if (e.code === "account-locked") return t("locked");
+    if (e.code === "account-disabled") return t("disabled");
     if (e.status === 429) return t("rateLimited");
   }
   return (e as Error).message;

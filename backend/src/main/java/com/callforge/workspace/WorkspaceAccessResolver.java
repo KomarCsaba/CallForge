@@ -50,6 +50,10 @@ class WorkspaceAccessResolver implements HandlerMethodArgumentResolver {
         // Same response for "does not exist" and "not a member" to avoid leaking workspace ids.
         WorkspaceAccess access = workspaces.access(workspaceId, user.id())
                 .orElseThrow(() -> new ForbiddenException("No access to this workspace"));
+        if (workspaces.isSuspended(workspaceId)) {
+            throw new ForbiddenException("workspace-suspended",
+                    "This workspace has been suspended. Contact support for details.");
+        }
         // From here on, database connections of this request are confined to the workspace (RLS).
         TenantContext.set(access.workspaceId());
         return access;

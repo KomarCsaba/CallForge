@@ -99,6 +99,26 @@ so permissions and validation apply as for a person. A failure rolls the whole r
 retried with exponential backoff (`retry-base` · 2ⁿ) up to `max-attempts`, then marked `FAILED`;
 failed runs can be retried by hand from the run history.
 
+## Platform administration
+
+The `platform` module serves the operator console under `/api/v1/platform/**`. Operators are the
+accounts whose e-mail addresses are listed in `callforge.platform.operator-emails`;
+`PlatformOperators.require` guards every endpoint (404 for others, 403 `operator-2fa-required` without
+two-factor authentication). Operator requests carry no workspace header, so they run outside the
+row-level-security tenant role and can aggregate across workspaces; they return counts and account
+data only.
+
+* **Suspension** (`workspaces.suspended_at`): `WorkspaceAccessResolver` refuses every request into a
+  suspended workspace with 403 `workspace-suspended`; the UI then shows a notice with a support form.
+* **Disabled accounts** (`users.disabled_at`): their Spring Session rows are deleted and sign-in is
+  refused with 403 `account-disabled`.
+* **Feature flags** (`feature_flags`, `workspace_features`): `FeatureFlags.isEnabled(workspace, feature)`;
+  a workspace override wins over the platform default. Modules check them where a feature starts
+  (creating a proposal or automation rule, triggering automations); the UI hides switched-off sections
+  via `GET /workspace/features`.
+* **Support tickets** (`support_tickets`): any signed-in user, even of a suspended workspace, can file
+  a bug, question, feedback or abuse report; operators triage them and the reply is shown to the user.
+
 ## Frontend
 
 Next.js App Router with `[locale]` routing (`hu` is the default, plus `en`) via next-intl. All data

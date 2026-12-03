@@ -1,6 +1,12 @@
 package com.callforge.identity;
 
+import com.callforge.shared.AuditEvent;
 import com.callforge.shared.ConflictException;
+import com.callforge.shared.NotFoundException;
+import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,10 +26,42 @@ public class UserAccounts {
 
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
+    private final FindByIndexNameSessionRepository<? extends Session> sessions;
+    private final ApplicationEventPublisher events;
 
-    UserAccounts(UserRepository users, PasswordEncoder passwordEncoder) {
+    UserAccounts(UserRepository users, PasswordEncoder passwordEncoder,
+                 FindByIndexNameSessionRepository<? extends Session> sessions, ApplicationEventPublisher events) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
+        this.sessions = sessions;
+        this.events = events;
+    }
+
+    public boolean isDisabled(UUID id) {
+        return users.findById(id).map(User::isDisabled).orElse(false);
+    }
+
+    /**
+     * Platform administration: disables an account (signing out all of its sessions) or, with a
+     * null reason, enables it again.
+     */
+    @Transactional
+    public void setDisabled(UUID id, @Nullable String reason, UUID operatorId) {
+        User user = users.findById(id).orElseThrow(() -> new NotFoundException("User", id));
+        if (reason == null) {
+            if (!user.isDisabled()) return;
+            user.enable();
+            events.publishEvent(new AuditEvent(null, operatorId, "platform.user_enabled", "user", id, Map.of()));
+            return;
+        }
+        user.disable(reason);
+        int ended = 0;
+        for (String sessionId : sessions.findByPrincipalName(user.getEmail()).keySet()) {
+            sessions.deleteById(sessionId);
+            ended++;
+        }
+        events.publishEvent(new AuditEvent(null, operatorId, "platform.user_disabled", "user", id,
+                Map.of("reason", reason, "sessionsEnded", ended)));
     }
 
     @Transactional

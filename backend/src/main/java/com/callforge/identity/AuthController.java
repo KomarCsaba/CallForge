@@ -95,6 +95,7 @@ class AuthController {
         throttle.reset(body.email());
         UserPrincipal principal = (UserPrincipal) auth.getPrincipal();
         UserSummary user = accounts.findById(principal.id()).orElseThrow();
+        requireActive(user);
         if (twoFactor.isEnabled(user.id())) {
             request.getSession(true).setAttribute(PENDING_MFA,
                     new PendingMfa(user.id(), user.email(), Instant.now().plus(MFA_TIMEOUT), 0));
@@ -127,9 +128,19 @@ class AuthController {
         }
         session.removeAttribute(PENDING_MFA);
         UserSummary user = accounts.findById(pending.userId()).orElseThrow();
+        requireActive(user);
         sessionLogin.login(user, request, response);
         events.publishEvent(AuditEvent.account(user.id(), "auth.login", Map.of("mfa", true)));
         return new LoginResponse(user, false);
+    }
+
+    /** Checked only after the password, so the response does not reveal whether an account exists. */
+    private void requireActive(UserSummary user) {
+        if (accounts.isDisabled(user.id())) {
+            events.publishEvent(AuditEvent.account(user.id(), "auth.login_disabled", Map.of()));
+            throw new com.callforge.shared.ForbiddenException("account-disabled",
+                    "This account has been disabled. Contact support for details.");
+        }
     }
 
     @PostMapping("/logout")

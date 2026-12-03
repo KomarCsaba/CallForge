@@ -18,6 +18,8 @@ import com.callforge.shared.ConflictException;
 import com.callforge.shared.Ids;
 import com.callforge.shared.NotFoundException;
 import com.callforge.shared.Page;
+import com.callforge.platform.Feature;
+import com.callforge.platform.FeatureFlags;
 import com.callforge.workspace.Permission;
 import com.callforge.workspace.WorkspaceAccess;
 import com.callforge.workspace.Workspaces;
@@ -56,8 +58,11 @@ public class Automations {
     private final Workspaces workspaces;
     private final Campaigns campaigns;
     private final ApplicationEventPublisher events;
+    private final FeatureFlags features;
 
-    Automations(JdbcClient jdbc, JsonMapper json, Workspaces workspaces, Campaigns campaigns, ApplicationEventPublisher events) {
+    Automations(JdbcClient jdbc, JsonMapper json, Workspaces workspaces, Campaigns campaigns, ApplicationEventPublisher events,
+                FeatureFlags features) {
+        this.features = features;
         this.jdbc = jdbc;
         this.json = json;
         this.workspaces = workspaces;
@@ -79,6 +84,7 @@ public class Automations {
     @Transactional
     public RuleView create(WorkspaceAccess access, SaveRule cmd) {
         access.require(Permission.MANAGE_AUTOMATIONS);
+        features.require(access.workspaceId(), Feature.AUTOMATIONS);
         validate(access, cmd);
         UUID id = Ids.newId();
         Timestamp now = Timestamp.from(Instant.now());

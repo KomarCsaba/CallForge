@@ -21,7 +21,7 @@ class ApiExceptionHandler {
 
     @ExceptionHandler(ForbiddenException.class)
     ProblemDetail forbidden(ForbiddenException e) {
-        return problem(HttpStatus.FORBIDDEN, "forbidden", e.getMessage());
+        return problem(HttpStatus.FORBIDDEN, e.code(), e.getMessage());
     }
 
     @ExceptionHandler(ConflictException.class)

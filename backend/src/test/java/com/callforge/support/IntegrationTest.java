@@ -24,10 +24,14 @@ public abstract class IntegrationTest {
         }
     }
 
+    public static final String OPERATOR_EMAIL = "operator@callforge.test";
+
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
         // Many sign-ups from one "IP" during a test run; the limiter itself has a unit test.
         registry.add("callforge.security.rate-limit.auth-per-minute", () -> 100_000);
+        registry.add("callforge.platform.operator-emails", () -> OPERATOR_EMAIL);
+        registry.add("callforge.platform.require-2fa", () -> false);
         if (POSTGRES != null) {
             registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
             registry.add("spring.datasource.username", POSTGRES::getUsername);

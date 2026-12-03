@@ -37,7 +37,8 @@
     "pipeline": "Pipeline",
     "scripts": "Scripts",
     "proposals": "Proposals",
-    "automations": "Automations"
+    "automations": "Automations",
+    "admin": "Platform admin"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -65,7 +66,8 @@
     "useRecovery": "Use a recovery code",
     "useApp": "Use the app code",
     "back": "Back",
-    "invalidCode": "The code is not valid."
+    "invalidCode": "The code is not valid.",
+    "disabled": "This account has been disabled. Contact support for details."
   },
   "status": {
     "NEW": "New",
@@ -580,7 +582,20 @@
       "member_role_changed": "Role changed",
       "member_removed": "Member removed",
       "workspace_updated": "Workspace updated",
-      "workspace_exported": "Data exported"
+      "workspace_exported": "Data exported",
+      "platform_workspace_suspended": "Suspended by the CallForge team",
+      "platform_workspace_reactivated": "Reactivated by the CallForge team",
+      "platform_workspace_viewed": "Viewed by the CallForge team (aggregate figures only)",
+      "platform_feature_changed": "Feature changed by the CallForge team",
+      "platform_user_disabled": "Account disabled by the CallForge team",
+      "platform_user_enabled": "Account enabled by the CallForge team",
+      "auth_login_disabled": "Sign-in refused: account disabled",
+      "support_ticket_submitted": "Problem report sent",
+      "automation_created": "Automation rule created",
+      "automation_updated": "Automation rule changed",
+      "automation_deleted": "Automation rule deleted",
+      "automation_enabled": "Automation rule switched on",
+      "automation_disabled": "Automation rule switched off"
     }
   },
   "notifications": {
@@ -735,6 +750,144 @@
       "leadAssigned_name": "Intro call for new leads",
       "leadAssigned_description": "When a lead is assigned to someone, schedule an intro call for them.",
       "leadAssigned_task": "Intro call: '{{company}}'"
+    }
+  },
+  "support": {
+    "open": "Report a problem",
+    "title": "Report a problem",
+    "description": "Tell the CallForge team about a bug, ask a question, send feedback or report abuse.",
+    "category": "Type",
+    "subject": "Subject",
+    "body": "Details",
+    "send": "Send",
+    "sent": "Thank you, we received your report.",
+    "abuseHint": "Describe what happened and, if you can, the phone number or company involved.",
+    "previous": "Your earlier reports",
+    "reply": "Reply",
+    "categories": {
+      "BUG": "Bug",
+      "QUESTION": "Question",
+      "FEEDBACK": "Feedback",
+      "ABUSE": "Abuse report"
+    },
+    "statuses": {
+      "OPEN": "Open",
+      "IN_PROGRESS": "In progress",
+      "RESOLVED": "Resolved"
+    },
+    "suspendedTitle": "{name} is suspended",
+    "suspendedBody": "The CallForge team has suspended this workspace, so its data cannot be used for now. Nothing has been deleted. Contact us to resolve it."
+  },
+  "admin": {
+    "title": "Platform administration",
+    "intro": "Operator console for the whole platform. You see aggregate figures and account data, not customers' leads or calls; every action here is recorded, also in the affected workspace's own audit log.",
+    "notOperator": "This page is only available to platform operators.",
+    "needs2fa": "Platform operators must enable two-factor authentication (Settings → Security) before using the console.",
+    "tabs": {
+      "overview": "Overview",
+      "workspaces": "Workspaces",
+      "users": "Accounts",
+      "features": "Feature flags",
+      "tickets": "Tickets",
+      "log": "Operator log"
+    },
+    "stats": {
+      "workspaces": "Workspaces",
+      "workspacesHint": "{active} active in 30 days · {suspended} suspended",
+      "users": "Accounts",
+      "usersHint": "{signups} new in 30 days · {disabled} disabled",
+      "calls": "Calls today",
+      "callsHint": "{calls} in the last 30 days",
+      "tickets": "Open tickets",
+      "leads": "{leads} leads in total"
+    },
+    "callsByDay": "Calls per day, last 30 days",
+    "health": {
+      "title": "System health",
+      "status": {
+        "UP": "Healthy",
+        "WARNING": "Warning",
+        "DEGRADED": "Degraded"
+      },
+      "database": "Database",
+      "latency": "{ms} ms",
+      "schema": "Schema version",
+      "uptime": "Uptime",
+      "memory": "Memory",
+      "events": "Event delivery",
+      "eventsValue": "{pending} pending · {stuck} stuck",
+      "automation": "Automation",
+      "automationValue": "{queue} queued · {failed} failed (24 h)",
+      "sessions": "Active sessions",
+      "locked": "Locked sign-ins",
+      "checked": "Checked"
+    },
+    "searchWorkspaces": "Search by name or member e-mail",
+    "allWorkspaces": "All workspaces",
+    "active": "Active",
+    "suspended": "Suspended",
+    "workspace": "Workspace",
+    "owner": "Owner",
+    "members": "Members",
+    "leads": "Leads",
+    "calls30": "Calls (30 d)",
+    "lastCall": "Last call",
+    "status": "Status",
+    "viewAudited": "Opening this workspace was recorded in its audit log.",
+    "automationRules": "Automation rules",
+    "proposals": "Proposals",
+    "openTickets": "Open tickets",
+    "useDefault": "Platform default",
+    "on": "On",
+    "off": "Off",
+    "suspendReason": "Reason for suspension",
+    "suspendHint": "Members lose access immediately; no data is deleted.",
+    "suspend": "Suspend workspace",
+    "reactivate": "Reactivate",
+    "suspendedBecause": "Suspended: {reason}",
+    "suspendedToast": "Workspace suspended",
+    "reactivatedToast": "Workspace reactivated",
+    "searchUsers": "Search by name or e-mail",
+    "user": "Account",
+    "registered": "Registered",
+    "lastLogin": "Last sign-in",
+    "workspacesCount": "Workspaces",
+    "operator": "Operator",
+    "disabled": "Disabled",
+    "disable": "Disable",
+    "enable": "Enable",
+    "disableTitle": "Disable account",
+    "disableHint": "{email} will be signed out everywhere and cannot sign in until enabled again.",
+    "reason": "Reason",
+    "disabledToast": "Account disabled",
+    "enabledToast": "Account enabled",
+    "featuresTitle": "Feature flags",
+    "featuresHint": "Platform-wide defaults. Individual workspaces can be overridden from the workspace details.",
+    "features": {
+      "AUTOMATIONS": "Automations",
+      "PROPOSALS": "Proposals",
+      "EMAIL": "E-mail",
+      "LEAD_DISCOVERY": "Lead discovery",
+      "CLOUD_CALLING": "Cloud calling",
+      "AI_ASSISTANT": "AI assistant",
+      "BILLING": "Billing"
+    },
+    "allStatuses": "All statuses",
+    "allCategories": "All types",
+    "noTickets": "No tickets.",
+    "page": "Page",
+    "replyToUser": "Reply to the user",
+    "replyHint": "The user sees this reply with their report.",
+    "logHint": "Every action of the platform operators, newest first.",
+    "actions": {
+      "platform_workspace_suspended": "Workspace suspended",
+      "platform_workspace_reactivated": "Workspace reactivated",
+      "platform_workspace_viewed": "Workspace details viewed",
+      "platform_user_disabled": "Account disabled",
+      "platform_user_enabled": "Account enabled",
+      "platform_feature_changed": "Workspace feature changed",
+      "platform_feature_default_changed": "Feature default changed",
+      "platform_ticket_updated": "Ticket updated"
     }
   }
 }

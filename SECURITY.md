@@ -33,5 +33,14 @@ Please do not open a public issue. Report vulnerabilities privately through GitH
   accept/decline still requires a CSRF token and names the exact version. Unknown tokens answer 404. The pages
   are marked `noindex`.
 
+* Platform operators are named in configuration (`CALLFORGE_PLATFORM_OPERATORS`), never in the database, so
+  no request can grant operator rights. The operator API answers 404 to everyone else and refuses operators
+  without two-factor authentication. Operators see aggregate figures and account data, not leads, calls or
+  proposals; each operator action (including opening a workspace's details) is written to the audit log of the
+  affected workspace, where its owners can see it.
+* Suspending a workspace closes it to its members at once (every workspace request is checked); disabling an
+  account deletes all of its sessions and refuses further sign-ins, after the password check so that the
+  response does not reveal whether an account exists.
+
 ## Planned
 Signed outgoing webhooks, WebAuthn/passkeys, and enforcing 2FA per workspace.
