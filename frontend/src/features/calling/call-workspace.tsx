@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, Globe, MapPin, Phone, PhoneOff, Play, SkipForward, Square } from "lucide-react";
+import { ExternalLink, Globe, Headset, MapPin, Mic, MicOff, Phone, PhoneOff, Play, SkipForward, Square } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -17,6 +17,7 @@ import { useCampaigns, useCan, useCurrentWorkspace, useMe, useOutcomes } from "@
 import { Link } from "@/i18n/navigation";
 import { cn, formatDateTime, formatDuration, formatMoney, toDateTimeLocal } from "@/lib/utils";
 import { useCallSessionStore } from "@/stores/call-session";
+import { useBrowserCall, useCloudCalling } from "./browser-call";
 import { outcomeLabel } from "./outcome-label";
 
 export function CallWorkspace() {
@@ -212,6 +213,8 @@ function CallCard({ sessionId, item, onDone }: { sessionId: string; item: NextLe
   const lead = item.lead;
   const phone = item.dialPhone;
   const dialRef = useRef<HTMLAnchorElement>(null);
+  const cloud = useCloudCalling();
+  const browser = useBrowserCall();
 
   const [outcomeId, setOutcomeId] = useState<string | null>(null);
   const [callNotes, setCallNotes] = useState("");
@@ -232,13 +235,13 @@ function CallCard({ sessionId, item, onDone }: { sessionId: string; item: NextLe
     return () => clearTimeout(id);
   }, [leadNotes, lead.id, lead.notes]);
 
-  const startCall = useCallback(async () => {
+  const startCall = useCallback(async (mode: "NATIVE" | "CLOUD" = "NATIVE") => {
     if (callForThisItem) return callForThisItem;
     const call = await api<CallView>("/calls", {
       method: "POST",
-      body: { leadId: lead.id, sessionId, queueItemId: item.queueItemId, phone: phone?.e164 ?? phone?.rawValue, mode: "NATIVE" },
+      body: { leadId: lead.id, sessionId, queueItemId: item.queueItemId, phone: phone?.e164 ?? phone?.rawValue, mode },
     });
-    const started = { callId: call.id, queueItemId: item.queueItemId, startedAt: Date.now() };
+    const started = { callId: call.id, queueItemId: item.queueItemId, startedAt: Date.now(), mode };
     setActiveCall(started);
     return started;
   }, [callForThisItem, lead.id, sessionId, item.queueItemId, phone, setActiveCall]);
@@ -248,6 +251,7 @@ function CallCard({ sessionId, item, onDone }: { sessionId: string; item: NextLe
       if (!outcome) throw new Error(t("outcome"));
       if (outcome.requiresCallback && !callbackAt) throw new Error(t("callbackRequired"));
       const call = await startCall();
+      if (browser.active) browser.hangUp();
       await api(`/calls/${call.callId}/complete`, {
         method: "POST",
         body: {
@@ -286,17 +290,23 @@ function CallCard({ sessionId, item, onDone }: { sessionId: string; item: NextLe
       if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
       const key = e.key.toLowerCase();
       if (key === "d" && dialRef.current) { e.preventDefault(); dialRef.current.click(); return; }
+      if (key === "b" && canBrowserCall) { e.preventDefault(); onBrowserCall(); return; }
       if (key === "s" && !callForThisItem) { e.preventDefault(); skip.mutate(); return; }
       const match = activeOutcomes.find((o) => o.hotkey === key);
       if (match) { e.preventDefault(); setOutcomeId(match.id); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeOutcomes, save, skip, callForThisItem]);
+  });
 
   const onDial = () => {
     startCall().catch((e) => toast.error((e as Error).message));
   };
+  // A browser call is placed once per lead visit: a call already started on the phone, or already dialled, is not redialled.
+  const canBrowserCall = !!cloud.data?.available && !!phone?.e164 && !phone.suppressed && browser.state === "idle" && !callForThisItem;
+  function onBrowserCall() {
+    startCall("CLOUD").then((c) => browser.start(c.callId)).catch((e) => toast.error((e as Error).message));
+  }
 
   const contact = lead.contacts.find((c) => c.id === lead.primaryContactId) ?? lead.contacts[0];
 
@@ -336,6 +346,26 @@ function CallCard({ sessionId, item, onDone }: { sessionId: string; item: NextLe
               ) : (
                 <Badge tone="danger">{t("noPhone")}</Badge>
               )}
+              {cloud.data?.available && phone ? (
+                browser.active ? (
+                  <div className="inline-flex items-center gap-2" data-testid="browser-call">
+                    <Badge tone={browser.state === "open" ? "success" : "primary"} aria-live="polite">{t(`browser.${browser.state}`)}</Badge>
+                    <Button size="sm" variant="outline" onClick={browser.toggleMute} aria-pressed={browser.muted}>
+                      {browser.muted ? <MicOff /> : <Mic />} {browser.muted ? t("browser.unmute") : t("browser.mute")}
+                    </Button>
+                    <Button size="sm" variant="danger" onClick={browser.hangUp}><PhoneOff /> {t("browser.hangUp")}</Button>
+                  </div>
+                ) : (
+                  <Button variant="outline" className="h-12" onClick={onBrowserCall} disabled={!canBrowserCall} title={t("browser.hint")}>
+                    <Headset className="size-5" /> {t("browser.call")} <Kbd>B</Kbd>
+                  </Button>
+                )
+              ) : null}
+              {browser.state === "ended" || browser.state === "failed" ? (
+                <span className={cn("text-sm", browser.state === "failed" ? "text-danger" : "text-muted-foreground")} role="status">
+                  {browser.state === "failed" ? t("browser.failed", { error: browser.error ?? "" }) : t("browser.ended")}
+                </span>
+              ) : null}
               {callForThisItem ? (
                 <span className="text-sm text-success" aria-live="polite">
                   {t("callStarted")} · {formatDuration((now - callForThisItem.startedAt) / 1000)}

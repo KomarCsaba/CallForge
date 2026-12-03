@@ -56,6 +56,11 @@ public class CallingEngine {
     public record StartCall(UUID leadId, @Nullable UUID sessionId, @Nullable UUID queueItemId, @Nullable String phone, @Nullable CallMode mode) {
     }
 
+    /** A call as the telephony module sees it when the provider asks what to dial. */
+    public record ProviderCall(UUID id, UUID workspaceId, UUID userId, @Nullable String phone, CallMode mode,
+                               Instant startedAt, boolean completed, @Nullable String providerCallSid) {
+    }
+
     public record CompleteCall(UUID outcomeId, @Nullable String notes, @Nullable Integer durationSeconds, @Nullable Instant callbackAt) {
     }
 
@@ -68,11 +73,16 @@ public class CallingEngine {
     private final Leads leads;
     private final ApplicationEventPublisher events;
     private final Duration lockDuration;
+    private final org.springframework.jdbc.core.simple.JdbcClient jdbc;
+    private final com.callforge.platform.FeatureFlags features;
 
     CallingEngine(CallQueue queue, QueueItemRepository queueItems, CallSessionRepository sessions,
                   CallRepository calls, CallOutcomeRepository outcomes, Campaigns campaigns, Leads leads,
                   ApplicationEventPublisher events,
-                  @Value("${callforge.calling.lock-duration:20m}") Duration lockDuration) {
+                  @Value("${callforge.calling.lock-duration:20m}") Duration lockDuration,
+                  org.springframework.jdbc.core.simple.JdbcClient jdbc, com.callforge.platform.FeatureFlags features) {
+        this.jdbc = jdbc;
+        this.features = features;
         this.queue = queue;
         this.queueItems = queueItems;
         this.sessions = sessions;
@@ -159,6 +169,10 @@ public class CallingEngine {
                 : PhoneNumbers.toE164(cmd.phone(), access.defaultRegion()).orElse(cmd.phone().trim());
         if (leads.isSuppressed(access.workspaceId(), e164)) {
             throw new ConflictException("This number is on the do-not-contact list");
+        }
+        if (cmd.mode() == CallMode.CLOUD) {
+            features.require(access.workspaceId(), com.callforge.platform.Feature.CLOUD_CALLING);
+            if (e164 == null || !e164.startsWith("+")) throw new BadRequestException("A valid phone number is required for a cloud call");
         }
         Call call = calls.save(new Call(access.workspaceId(), access.userId(), cmd.leadId(), campaignId,
                 cmd.sessionId(), cmd.queueItemId(), e164, cmd.mode() == null ? CallMode.NATIVE : cmd.mode()));
@@ -291,5 +305,40 @@ public class CallingEngine {
         return new CallView(c.getId(), c.getLeadId(), c.getCampaignId(), c.getUserId(),
                 c.getPhoneE164() == null ? null : PhoneNumbers.format(c.getPhoneE164()), c.getMode(), c.getStartedAt(),
                 c.getEndedAt(), c.getDurationSeconds(), c.getOutcomeId(), o == null ? null : o.getCode(), c.getNotes());
+    }
+
+    // ------------------------------------------------------------------ telephony provider (cloud calls)
+
+    /** Looks a call up for the provider's webhook, which has no user session. */
+    public java.util.Optional<ProviderCall> providerCall(UUID callId) {
+        return jdbc.sql("select id, workspace_id, user_id, phone_e164, mode, started_at, outcome_id, provider_call_sid from calls where id = ?")
+                .param(callId)
+                .query((rs, i) -> new ProviderCall(rs.getObject("id", UUID.class), rs.getObject("workspace_id", UUID.class),
+                        rs.getObject("user_id", UUID.class), rs.getString("phone_e164"), CallMode.valueOf(rs.getString("mode")),
+                        rs.getTimestamp("started_at").toInstant(), rs.getObject("outcome_id") != null, rs.getString("provider_call_sid")))
+                .optional();
+    }
+
+    /** Binds the provider's call to ours; false if it is already bound (a call is dialled once). */
+    @Transactional
+    public boolean attachProviderCall(UUID callId, String providerCallSid) {
+        return jdbc.sql("update calls set provider_call_sid = ?, provider_status = 'initiated' where id = ? and provider_call_sid is null")
+                .param(providerCallSid).param(callId).update() == 1;
+    }
+
+    private static final java.util.Set<String> FINAL_STATUSES = java.util.Set.of("completed", "busy", "no-answer", "failed", "canceled");
+
+    /** Records a status reported by the provider. A final status is never replaced by an earlier one arriving late. */
+    @Transactional
+    public void recordProviderStatus(UUID callId, String status, @Nullable Integer durationSeconds) {
+        jdbc.sql("""
+                        update calls set provider_status = :status,
+                               provider_duration_seconds = coalesce(cast(:duration as int), provider_duration_seconds),
+                               duration_seconds = case when outcome_id is not null and cast(:duration as int) is not null
+                                                       then cast(:duration as int) else duration_seconds end
+                         where id = :id and (provider_status is null or provider_status not in (:final))
+                        """)
+                .param("status", status).param("duration", durationSeconds).param("id", callId).param("final", FINAL_STATUSES)
+                .update();
     }
 }

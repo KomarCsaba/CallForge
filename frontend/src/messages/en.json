@@ -285,7 +285,20 @@
     "duration": "Duration",
     "suppressedWarning": "This number is on the do-not-call list",
     "website": "Open website",
-    "saved": "Saved – next lead"
+    "saved": "Saved – next lead",
+    "browser": {
+      "call": "Call from browser",
+      "hint": "Call with your computer's microphone and speaker (B)",
+      "idle": "—",
+      "connecting": "Connecting…",
+      "ringing": "Ringing…",
+      "open": "On call",
+      "ended": "The call ended. Record the outcome.",
+      "failed": "The browser call failed: {error}",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "hangUp": "Hang up"
+    }
   },
   "tasks": {
     "title": "Tasks",

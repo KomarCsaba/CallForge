@@ -58,5 +58,10 @@ Please do not open a public issue. Report vulnerabilities privately through GitH
   answers 404 while billing is not configured. Card data never reaches CallForge: payment happens on Stripe's
   pages. Only the workspace owner can start a checkout or open the billing portal.
 
+* Twilio webhooks are accepted only with a valid `X-Twilio-Signature`, computed over the configured public URL.
+  The browser cannot choose the destination of a cloud call: it names a CallForge call, and the server dials
+  that call's number once, for its owner only, and never a suppressed number. Voice tokens expire after an
+  hour and cannot receive calls.
+
 ## Planned
 Signed outgoing webhooks, WebAuthn/passkeys, and enforcing 2FA per workspace.

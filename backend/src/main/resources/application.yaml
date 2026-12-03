@@ -105,6 +105,17 @@ callforge:
       price-pro: ${CALLFORGE_STRIPE_PRICE_PRO:}
       price-team: ${CALLFORGE_STRIPE_PRICE_TEAM:}
     trial-days: ${CALLFORGE_BILLING_TRIAL_DAYS:14}
+  telephony:
+    # Cloud calling (Twilio Programmable Voice). Offered only when all are set. Create an API key, a TwiML app
+    # whose Voice URL is <public-base-url>/api/v1/public/webhooks/twilio/voice (POST), and a caller ID you own.
+    twilio:
+      account-sid: ${CALLFORGE_TWILIO_ACCOUNT_SID:}
+      auth-token: ${CALLFORGE_TWILIO_AUTH_TOKEN:}
+      api-key-sid: ${CALLFORGE_TWILIO_API_KEY_SID:}
+      api-key-secret: ${CALLFORGE_TWILIO_API_KEY_SECRET:}
+      twiml-app-sid: ${CALLFORGE_TWILIO_TWIML_APP_SID:}
+      caller-id: ${CALLFORGE_TWILIO_CALLER_ID:}
+    token-ttl: 1h
   platform:
     # Comma-separated e-mail addresses of the accounts that may use the operator console.
     operator-emails: ${CALLFORGE_PLATFORM_OPERATORS:}

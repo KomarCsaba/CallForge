@@ -58,6 +58,10 @@ class Call extends AbstractEntity {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    /** Written by the telephony webhook (cloud calls), read here only. */
+    @Column(name = "provider_duration_seconds", insertable = false, updatable = false)
+    private Integer providerDurationSeconds;
+
     protected Call() {
     }
 
@@ -79,7 +83,9 @@ class Call extends AbstractEntity {
         this.outcomeId = outcomeId;
         this.notes = notes;
         this.endedAt = Instant.now();
-        this.durationSeconds = durationSeconds != null ? durationSeconds
+        // For a cloud call the provider knows the real talk time; otherwise trust the client's timer.
+        this.durationSeconds = providerDurationSeconds != null ? providerDurationSeconds
+                : durationSeconds != null ? durationSeconds
                 : (int) Duration.between(startedAt, endedAt).toSeconds();
     }
 

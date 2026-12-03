@@ -131,6 +131,19 @@ The page is parsed with jsoup and scored from 100 down; a score below 70 counts 
 Importing creates leads through the lead module's API (source `discovery:<directory>`, owner = the
 importing user), skips companies that became leads meanwhile, and can enqueue them into a campaign.
 
+## Cloud calling
+
+The `telephony` module wraps Twilio Programmable Voice. `POST /calling/cloud/token` returns a one-hour
+access token (HS256 JWT signed with an API key secret) whose only grant is outgoing calls through the
+configured TwiML app; the identity is derived from the user id. The browser first records the call
+(`POST /calls`, mode `CLOUD`) and then connects with the Voice SDK, passing only that call's id.
+Twilio asks `/api/v1/public/webhooks/twilio/voice` what to do; after verifying `X-Twilio-Signature`
+(HMAC-SHA1 over the configured public URL and the sorted POST parameters) the backend checks that the call
+is a cloud call of the same user, not completed, not dialled before (the Twilio call SID is bound once),
+at most ten minutes old and not on the do-not-call list, and answers with a `<Dial>` to the stored number.
+Status callbacks record Twilio's status and duration; a final status is never overwritten by a late
+earlier one, and the provider's duration replaces the browser's timer for the call record.
+
 ## Billing
 
 `subscriptions` mirrors each workspace's Stripe subscription; a workspace without a row is on Free.

@@ -5,6 +5,8 @@ export interface ActiveCall {
   callId: string;
   queueItemId: string;
   startedAt: number;
+  /** CLOUD when placed from the browser; such a call is dialled once. */
+  mode?: "NATIVE" | "CLOUD";
 }
 
 interface CallSessionState {

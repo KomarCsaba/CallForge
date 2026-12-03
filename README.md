@@ -17,6 +17,7 @@ The UI is in Hungarian and English and works on desktop and mobile.
 | **Import** | CSV, TSV or XLSX upload (up to 20,000 rows) with delimiter and encoding detection. Columns are mapped automatically from Hungarian or English headers. Duplicates are detected by phone number and company name. Optionally adds the leads straight to a campaign. Errors can be downloaded as CSV. |
 | **Campaigns** | Offer, goals, retry rules (max attempts, retry delay in business days), assigned reps, status. Queue statistics and analytics: funnel, outcome breakdown and a best-time-to-call heatmap. |
 | **Calling engine** | Concurrent-safe queue (PostgreSQL `SKIP LOCKED`) with automatic lock expiry, resume after reload, skip, callbacks reserved for the rep, and business-day retries. A configurable outcome set with hotkeys. A "do not call" suppression list. A keyboard-first calling screen. |
+| **Cloud calling** | With Twilio configured, reps can also call from the browser (button or `B`) with mute and hang-up; the backend issues short-lived Voice access tokens, decides what is dialled (only the number of the call the rep started, once, never a do-not-call number) and records the real talk time from Twilio's status callbacks. Both webhooks are verified with Twilio's request signature. The `tel:` workflow stays available. |
 | **Follow-ups** | A callback outcome creates a task automatically. The task board shows overdue, today and upcoming tasks, and the lead page shows its tasks. |
 | **Pipeline** | Deals on a drag-and-drop Kanban board with configurable stages and win probabilities. A positive call outcome opens a deal automatically; won and lost deals update the lead status. Weighted pipeline value and 30-day win totals. |
 | **Script library** | Branching call scripts with variables (`{{company}}`, `{{contact}}` …), immutable versions, one script per campaign, shown step by step in the calling screen with an objection-handling list. |
@@ -101,7 +102,7 @@ Back up the `postgres-data` volume, for example with a nightly `pg_dump`.
 
 ```
 backend/          Spring Boot 4 · Spring Modulith · JPA + jOOQ · Flyway
-  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,notification,automation,email,discovery,billing,platform,compliance,analytics,shared}
+  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,notification,automation,email,discovery,billing,telephony,platform,compliance,analytics,shared}
 frontend/         Next.js 16 · React 19 · Tailwind 4 · TanStack Query/Table · next-intl
   src/app/[locale]/…   routes        src/features/…   feature UI        src/messages/   hu / en
   e2e/            Playwright + axe
@@ -120,6 +121,6 @@ The specification defines more modules than this first iteration covers. Not bui
 
 * Emailing proposals directly from the proposal page.
 * Enrichment of leads from further data sources.
-* **Cloud calling** (VoIP provider, recording, transcription). The data model already has `CallMode.CLOUD`.
+* Call recording and transcription for cloud calls (needs a consent flow).
 * **AI assistant** (call summaries, next-step suggestions).
 * Webhooks, and e-mail/push delivery of notifications.

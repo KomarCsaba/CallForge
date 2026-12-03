@@ -285,7 +285,20 @@
     "duration": "Időtartam",
     "suppressedWarning": "Ez a szám tiltólistán van",
     "website": "Weboldal megnyitása",
-    "saved": "Mentve – következő lead"
+    "saved": "Mentve – következő lead",
+    "browser": {
+      "call": "Hívás böngészőből",
+      "hint": "Hívás a számítógép mikrofonjával és hangszórójával (B)",
+      "idle": "—",
+      "connecting": "Kapcsolódás…",
+      "ringing": "Kicseng…",
+      "open": "Hívás folyamatban",
+      "ended": "A hívás véget ért. Rögzítsd az eredményt.",
+      "failed": "A böngészős hívás nem sikerült: {error}",
+      "mute": "Némítás",
+      "unmute": "Némítás ki",
+      "hangUp": "Bontás"
+    }
   },
   "tasks": {
     "title": "Teendők",
