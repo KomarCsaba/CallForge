@@ -75,7 +75,7 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <scope>runtime</scope>
+            <!-- compile scope: the notification hub uses PGConnection for LISTEN/NOTIFY -->
         </dependency>
 
         <!-- Security & sessions -->

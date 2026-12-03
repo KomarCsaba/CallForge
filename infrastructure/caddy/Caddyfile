@@ -4,17 +4,24 @@
 }
 
 {$CALLFORGE_DOMAIN} {
-	encode zstd gzip
-
 	# Metrics and internals stay on the private network (Prometheus scrapes the backend directly).
 	@internal path /actuator/*
 	respond @internal 404
 
+	# Server-Sent Events: no compression, no buffering.
+	handle /api/v1/notifications/stream {
+		reverse_proxy backend:8080 {
+			flush_interval -1
+		}
+	}
+
 	handle /api/* {
+		encode zstd gzip
 		reverse_proxy backend:8080
 	}
 
 	handle {
+		encode zstd gzip
 		reverse_proxy frontend:3000
 	}
 

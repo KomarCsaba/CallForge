@@ -21,6 +21,7 @@ The UI is in Hungarian and English and works on desktop and mobile.
 | **Pipeline** | Deals on a drag-and-drop Kanban board with configurable stages and win probabilities. A positive call outcome opens a deal automatically; won and lost deals update the lead status. Weighted pipeline value and 30-day win totals. |
 | **Script library** | Branching call scripts with variables (`{{company}}`, `{{contact}}` …), immutable versions, one script per campaign, shown step by step in the calling screen with an objection-handling list. |
 | **Proposals** | Line items with per-line discount and mixed VAT rates, live totals, numbering per workspace (`CF-2026-0001`). Sending freezes an immutable version and renders a PDF (with your branding). The customer opens a public link, downloads the PDF and accepts or declines a specific version; acceptance closes the linked deal as won. Every view and decision is logged. |
+| **Notifications** | In-app notifications for assigned tasks and leads, task reminders shortly before they are due, proposal views and decisions, and new workspace memberships. Delivered live over Server-Sent Events (fanned out across instances with PostgreSQL `LISTEN/NOTIFY`), which also refresh open dashboards when a colleague logs a call. |
 | **Dashboard** | Calls, contacts and positive outcomes for today, this week and this month compared with the previous period. 30-day chart, progress towards the daily goal, and a team leaderboard. |
 
 ## Quick start (Docker)
@@ -93,7 +94,7 @@ Back up the `postgres-data` volume, for example with a nightly `pg_dump`.
 
 ```
 backend/          Spring Boot 4 · Spring Modulith · JPA + jOOQ · Flyway
-  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,compliance,analytics,shared}
+  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,notification,compliance,analytics,shared}
 frontend/         Next.js 16 · React 19 · Tailwind 4 · TanStack Query/Table · next-intl
   src/app/[locale]/…   routes        src/features/…   feature UI        src/messages/   hu / en
   e2e/            Playwright + axe
@@ -115,4 +116,4 @@ The specification defines more modules than this first iteration covers. Not bui
 * **Cloud calling** (VoIP provider, recording, transcription). The data model already has `CallMode.CLOUD`.
 * **AI assistant** (call summaries, next-step suggestions) and **automation rules**.
 * **Billing** (plans, seats) and **platform administration**.
-* Realtime updates over SSE, and webhooks.
+* Webhooks, and e-mail/push delivery of notifications.

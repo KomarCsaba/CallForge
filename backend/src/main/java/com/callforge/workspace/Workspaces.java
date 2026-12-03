@@ -109,6 +109,8 @@ public class Workspaces {
         }
         WorkspaceMember m = members.save(new WorkspaceMember(access.workspaceId(), user.id(), role));
         audit(access, "member.added", "user", user.id(), Map.of("email", user.email(), "role", role.name()));
+        events.publishEvent(new MemberAdded(access.workspaceId(), workspaces.findById(access.workspaceId()).orElseThrow().getName(),
+                user.id(), role, access.userId()));
         return new MemberSummary(user.id(), user.email(), user.fullName(), role, null, m.getJoinedAt());
     }
 

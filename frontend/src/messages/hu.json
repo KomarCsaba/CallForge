@@ -581,5 +581,26 @@
       "workspace_updated": "Munkaterület módosítva",
       "workspace_exported": "Adatexport"
     }
+  },
+  "notifications": {
+    "title": "Értesítések",
+    "bell": "Értesítések",
+    "bellUnread": "Értesítések, {count} olvasatlan",
+    "markAllRead": "Mind olvasott",
+    "empty": "Nincs értesítésed.",
+    "viewAll": "Összes értesítés",
+    "unreadOnly": "Csak olvasatlanok",
+    "unread": "olvasatlan",
+    "loadMore": "Továbbiak",
+    "types": {
+      "TASK_ASSIGNED": "{by} feladatot adott neked: {title} ({when})",
+      "TASK_DUE": "Hamarosan esedékes: {title} ({when})",
+      "LEAD_ASSIGNED": "{by} rád osztotta a(z) {company} leadet",
+      "LEADS_ASSIGNED": "{by} {count} leadet osztott rád",
+      "PROPOSAL_VIEWED": "Az ügyfél megnyitotta az ajánlatot: {number} – {title}",
+      "PROPOSAL_ACCEPTED": "Elfogadták az ajánlatot: {number} – {title}",
+      "PROPOSAL_REJECTED": "Elutasították az ajánlatot: {number} – {title}",
+      "MEMBER_ADDED": "{by} hozzáadott a(z) {workspace} munkaterülethez ({role})"
+    }
   }
 }

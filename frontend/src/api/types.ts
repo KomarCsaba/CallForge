@@ -76,3 +76,5 @@ export type SecurityStatus = S["SecurityStatus"];
 export type TotpSetup = S["TotpSetup"];
 export type AuditEntry = S["AuditEntry"];
 export type AuditPage = S["PageAuditEntry"];
+export type NotificationView = S["NotificationView"];
+export type NotificationPage = S["PageNotificationView"];

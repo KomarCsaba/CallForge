@@ -19,6 +19,8 @@ import com.callforge.shared.Page;
 import com.callforge.workspace.Permission;
 import com.callforge.workspace.WorkspaceAccess;
 import com.callforge.workspace.Workspaces;
+import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,10 +41,12 @@ public class Leads {
     private final SuppressionRepository suppression;
     private final LeadQueries queries;
     private final Workspaces workspaces;
+    private final ApplicationEventPublisher events;
 
     Leads(CompanyRepository companies, ContactRepository contacts, PhoneNumberRepository phones,
           LeadRepository leads, LeadStatusChangeRepository statusHistory, SuppressionRepository suppression,
-          LeadQueries queries, Workspaces workspaces) {
+          LeadQueries queries, Workspaces workspaces, ApplicationEventPublisher events) {
+        this.events = events;
         this.companies = companies;
         this.contacts = contacts;
         this.phones = phones;
@@ -124,6 +128,7 @@ public class Leads {
         access.require(Permission.MANAGE_OWN_LEADS);
         UUID ownerId = resolveOwner(access, cmd.ownerId());
         Lead lead = createInternal(access.workspaceId(), access.defaultRegion(), cmd, ownerId);
+        announceAssignment(access, ownerId, List.of(lead), cmd.companyName());
         return details(access.workspaceId(), lead.getId());
     }
 
@@ -161,6 +166,7 @@ public class Leads {
                 cmd.addressLine());
         if (!Objects.equals(cmd.ownerId(), lead.getOwnerId())) {
             lead.setOwnerId(resolveOwner(access, cmd.ownerId()));
+            announceAssignment(access, lead.getOwnerId(), List.of(lead), cmd.companyName());
         }
         recordStatus(lead, cmd.status(), access.userId());
         lead.setPriority(cmd.priority());
@@ -230,7 +236,9 @@ public class Leads {
             case ASSIGN -> {
                 access.require(Permission.ASSIGN_LEADS);
                 UUID owner = resolveOwner(access, cmd.ownerId());
-                found.forEach(l -> l.setOwnerId(owner));
+                List<Lead> changed = found.stream().filter(l -> !Objects.equals(owner, l.getOwnerId())).toList();
+                changed.forEach(l -> l.setOwnerId(owner));
+                announceAssignment(access, owner, changed, null);
             }
             case SET_STATUS -> {
                 if (cmd.status() == null) throw new BadRequestException("status is required");
@@ -252,6 +260,13 @@ public class Leads {
             }
         }
         return found.size();
+    }
+
+    private void announceAssignment(WorkspaceAccess access, @Nullable UUID ownerId, List<Lead> changed, @Nullable String companyName) {
+        if (ownerId == null || ownerId.equals(access.userId()) || changed.isEmpty()) return;
+        boolean single = changed.size() == 1;
+        events.publishEvent(new LeadsAssigned(access.workspaceId(), ownerId, access.userId(), changed.size(),
+                single ? changed.getFirst().getId() : null, single ? companyName : null));
     }
 
     /** Applies the effects of a completed call to the lead. Called by the calling module. */

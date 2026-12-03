@@ -581,5 +581,26 @@
       "workspace_updated": "Workspace updated",
       "workspace_exported": "Data exported"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bell": "Notifications",
+    "bellUnread": "Notifications, {count} unread",
+    "markAllRead": "Mark all read",
+    "empty": "You have no notifications.",
+    "viewAll": "All notifications",
+    "unreadOnly": "Unread only",
+    "unread": "unread",
+    "loadMore": "Load more",
+    "types": {
+      "TASK_ASSIGNED": "{by} assigned you a task: {title} ({when})",
+      "TASK_DUE": "Due soon: {title} ({when})",
+      "LEAD_ASSIGNED": "{by} assigned {company} to you",
+      "LEADS_ASSIGNED": "{by} assigned {count, plural, one {# lead} other {# leads}} to you",
+      "PROPOSAL_VIEWED": "The customer opened proposal {number} – {title}",
+      "PROPOSAL_ACCEPTED": "Proposal accepted: {number} – {title}",
+      "PROPOSAL_REJECTED": "Proposal declined: {number} – {title}",
+      "MEMBER_ADDED": "{by} added you to {workspace} ({role})"
+    }
   }
 }

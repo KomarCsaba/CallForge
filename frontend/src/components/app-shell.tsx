@@ -6,11 +6,16 @@ import {
   FileSignature, KanbanSquare, ScrollText,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
+import { toast } from "sonner";
 import { api, ApiError } from "@/api/client";
+import type { NotificationView } from "@/api/types";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
+import { NotificationBell } from "@/features/notifications/notification-bell";
+import { useNotificationText } from "@/features/notifications/notification-text";
+import { useLiveEvents } from "@/features/notifications/use-live-events";
 import { useMe } from "@/features/shared/hooks";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -55,6 +60,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [me, locale, pathname, router]);
 
+  const notificationText = useNotificationText();
+  const onNotification = useCallback((n: NotificationView) => toast(notificationText(n)), [notificationText]);
+  useLiveEvents(me ? workspaceId : null, onNotification);
+
   const logout = async () => {
     await api("/auth/logout", { method: "POST", workspace: false }).catch(() => undefined);
     queryClient.clear();
@@ -75,8 +84,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[220px_1fr]">
       <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-card/50 md:flex">
-        <div className="flex items-center gap-2 px-4 py-4 font-semibold">
-          <Flame className="size-5 text-primary" aria-hidden /> CallForge
+        <div className="flex items-center justify-between gap-2 px-4 py-3 font-semibold">
+          <span className="flex items-center gap-2"><Flame className="size-5 text-primary" aria-hidden /> CallForge</span>
+          <NotificationBell />
         </div>
         {me.workspaces.length > 1 ? (
           <div className="px-3 pb-3">
@@ -120,6 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-background/90 px-4 py-2 backdrop-blur md:hidden">
         <span className="flex items-center gap-2 font-semibold"><Flame className="size-5 text-primary" aria-hidden /> CallForge</span>
         <div className="flex items-center gap-1">
+          <NotificationBell />
           <ThemeToggle />
           <Button variant="ghost" size="sm" onClick={() => switchLocale(locale === "hu" ? "en" : "hu")}>
             {locale === "hu" ? "EN" : "HU"}

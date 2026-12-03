@@ -66,6 +66,19 @@ ever dialing the same lead.
   softphone and the backend only records timing and outcome. Cloud calling (Twilio and similar) can be
   added behind the existing `CallMode.CLOUD` column.
 
+## Live updates
+
+`GET /api/v1/notifications/stream` is a Server-Sent Events stream per signed-in user. Producers call
+`pg_notify('callforge_events', …)` inside their transaction, so nothing is pushed for work that rolls
+back. Every backend instance keeps one dedicated `LISTEN` connection and forwards events to the streams
+it holds: `notification` events to the addressed user, `activity` events (e.g. `calls`) to members of
+the workspace. A comment heartbeat every 25 s keeps proxies from closing idle streams; browsers
+reconnect on their own. Caddy proxies the stream without compression or buffering, and the Next.js
+development proxy runs with `compress: false` for the same reason.
+
+Task reminders come from a scheduled job (`TaskReminders`) that claims due tasks with
+`FOR UPDATE SKIP LOCKED` and marks them, so each task is reminded once even with several instances.
+
 ## Frontend
 
 Next.js App Router with `[locale]` routing (`hu` is the default, plus `en`) via next-intl. All data

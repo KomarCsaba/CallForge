@@ -29,8 +29,10 @@ public class Tasks {
     private final TaskRepository tasks;
     private final Leads leads;
     private final Workspaces workspaces;
+    private final org.springframework.context.ApplicationEventPublisher events;
 
-    Tasks(TaskRepository tasks, Leads leads, Workspaces workspaces) {
+    Tasks(TaskRepository tasks, Leads leads, Workspaces workspaces, org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
         this.tasks = tasks;
         this.leads = leads;
         this.workspaces = workspaces;
@@ -90,6 +92,7 @@ public class Tasks {
         UUID assignee = resolveAssignee(access, assignedTo);
         Task task = tasks.save(new Task(access.workspaceId(), leadId, assignee, type, title.trim(), dueAt, null,
                 access.userId()));
+        announceAssignment(access, task);
         return toView(task, Instant.now());
     }
 
@@ -99,10 +102,19 @@ public class Tasks {
         Task task = tasks.findByIdAndWorkspaceId(id, access.workspaceId())
                 .orElseThrow(() -> new NotFoundException("Task", id));
         if (!task.getAssignedTo().equals(access.userId())) access.require(Permission.ASSIGN_LEADS);
+        UUID previousAssignee = task.getAssignedTo();
         task.edit(title, dueAt, assignedTo == null ? null : resolveAssignee(access, assignedTo));
+        if (!task.getAssignedTo().equals(previousAssignee)) announceAssignment(access, task);
         if (Boolean.TRUE.equals(completed)) task.complete();
         if (Boolean.FALSE.equals(completed)) task.reopen();
         return toView(task, Instant.now());
+    }
+
+    private void announceAssignment(WorkspaceAccess access, Task task) {
+        if (!task.getAssignedTo().equals(access.userId())) {
+            events.publishEvent(new TaskAssigned(access.workspaceId(), task.getId(), task.getAssignedTo(), access.userId(),
+                    task.getTitle(), task.getDueAt(), task.getLeadId()));
+        }
     }
 
     private UUID resolveAssignee(WorkspaceAccess access, UUID assignedTo) {
