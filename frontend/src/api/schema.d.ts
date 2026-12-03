@@ -708,6 +708,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leads/{leadId}/ai/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["score"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{leadId}/ai/note-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["noteSummary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{leadId}/ai/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["email"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{leadId}/ai/brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["brief"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads/{id}/phones": {
         parameters: {
             query?: never;
@@ -1198,6 +1262,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["loginMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/script": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["script"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/objection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["objection"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1900,6 +1996,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2712,6 +2824,36 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        LeadTaskRequest: {
+            language?: string;
+        };
+        LeadScore: {
+            /** Format: int32 */
+            score: number;
+            /** @enum {string} */
+            rating: "HOT" | "WARM" | "COLD";
+            reasons: string[];
+            nextStep: string;
+        };
+        NoteSummary: {
+            summary: string;
+            actionItems: string[];
+            /** @enum {string} */
+            sentiment: "POSITIVE" | "NEUTRAL" | "NEGATIVE";
+        };
+        EmailRequest: {
+            language?: string;
+            goal?: string;
+        };
+        EmailDraft: {
+            subject: string;
+            body: string;
+        };
+        CompanyBrief: {
+            summary: string;
+            talkingPoints: string[];
+            openQuestions: string[];
+        };
         AddPhone: {
             value: string;
             label?: string;
@@ -2979,6 +3121,38 @@ export interface components {
         MfaRequest: {
             code?: string;
             recoveryCode?: string;
+        };
+        ScriptRequest: {
+            language?: string;
+            /** Format: uuid */
+            campaignId?: string;
+            offer: string;
+            audience?: string;
+            goal?: string;
+        };
+        ObjectionAnswer: {
+            objection: string;
+            response: string;
+        };
+        ScriptDraft: {
+            title: string;
+            opening: string;
+            discoveryQuestions: string[];
+            pitch: string;
+            objections: components["schemas"]["ObjectionAnswer"][];
+            close: string;
+        };
+        ObjectionRequest: {
+            language?: string;
+            objection: string;
+            /** Format: uuid */
+            leadId?: string;
+            /** Format: uuid */
+            campaignId?: string;
+        };
+        ObjectionHelp: {
+            responses: string[];
+            followUpQuestion: string;
         };
         UpdateMemberRequest: {
             /** @enum {string} */
@@ -3543,6 +3717,14 @@ export interface components {
             contacts: number;
             /** Format: int64 */
             positive: number;
+        };
+        AiStatus: {
+            enabled: boolean;
+            configured: boolean;
+            /** Format: int32 */
+            dailyQuota: number;
+            /** Format: int32 */
+            usedToday: number;
         };
     };
     responses: never;
@@ -5207,6 +5389,122 @@ export interface operations {
             };
         };
     };
+    score: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                leadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LeadScore"];
+                };
+            };
+        };
+    };
+    noteSummary: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                leadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NoteSummary"];
+                };
+            };
+        };
+    };
+    email: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                leadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EmailDraft"];
+                };
+            };
+        };
+    };
+    brief: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                leadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CompanyBrief"];
+                };
+            };
+        };
+    };
     addPhone: {
         parameters: {
             query?: never;
@@ -6146,6 +6444,60 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["LoginResponse"];
+                };
+            };
+        };
+    };
+    script: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScriptRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScriptDraft"];
+                };
+            };
+        };
+    };
+    objection: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObjectionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ObjectionHelp"];
                 };
             };
         };
@@ -7279,6 +7631,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Dashboard"];
+                };
+            };
+        };
+    };
+    status_5: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiStatus"];
                 };
             };
         };

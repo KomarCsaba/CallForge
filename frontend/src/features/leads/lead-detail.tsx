@@ -18,6 +18,7 @@ import { outcomeLabel } from "@/features/calling/outcome-label";
 import { useCan, useCurrentWorkspace, useFeatures, useMembers, useOutcomes } from "@/features/shared/hooks";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime, formatDuration, toDateTimeLocal } from "@/lib/utils";
+import { LeadAiCard } from "@/features/ai/lead-ai-card";
 import { LeadEmailsCard } from "@/features/email/lead-emails-card";
 import { LeadWebsiteCard } from "@/features/discovery/website-check";
 import { LeadDealsCard } from "@/features/pipeline/lead-deals-card";
@@ -186,6 +187,7 @@ export function LeadDetail({ id }: { id: string }) {
         </Card>
 
         <div className="space-y-4">
+          <LeadAiCard lead={l} readOnly={readOnly} />
           <PhonesCard lead={l} readOnly={readOnly} />
           {hasFeature("LEAD_DISCOVERY") ? <LeadWebsiteCard lead={l} readOnly={readOnly} /> : null}
           <ContactsCard lead={l} readOnly={readOnly} />

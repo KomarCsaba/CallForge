@@ -26,6 +26,7 @@ The UI is in Hungarian and English and works on desktop and mobile.
 | **Automation** | Rules of the form *when* (call completed, deal moved, proposal opened/accepted/declined, lead assigned) *if* (conditions on outcome, stage, owner, value…) *then* (create task, set status or priority, add to campaign, notify). Runs are queued in PostgreSQL and executed by a `SKIP LOCKED` worker with retries and exponential backoff, a full run history with manual retry, duplicate protection per event, a per-lead cooldown against loops and an hourly cap per workspace. Ready-made templates. |
 | **E-mail** | Each user connects their own Gmail (Gmail API) or Outlook (Microsoft Graph) mailbox with OAuth 2.0; tokens are stored encrypted. Write to a lead from its card with workspace templates (`{{firstName}}`, `{{company}}`…), send now or schedule follow-ups, and see the full history per lead. Replies are picked up every five minutes; a reply or a do-not-contact flag stops pending follow-ups, and the sender is notified. Without OAuth credentials the providers are simply not offered. |
 | **Lead discovery** | Search a business directory (Google Places) by keywords, industry and city. Companies that are already leads are recognised by phone number, website domain or name and city. Each website can be analysed (reachability, HTTPS, mobile readiness, certificate, speed, outdated jQuery, old copyright year, Flash) to segment results into *no website*, *outdated*, *unreachable* and *fine*. Selected results become leads with their source recorded, optionally straight into a campaign. Every search is logged with its source and criteria, with a daily quota per workspace. The website check is also on each lead's page. Without an API key the directory is not offered. |
+| **AI assistant** | Claude-powered suggestions on the lead page (lead score with reasons and next step, company brief with talking points and open questions, a summary of notes and calls that can be added to the notes, an e-mail draft that opens in the composer), a call script generator on the scripts page (the draft becomes a versioned script, its objections go to the objection list) and live objection help on the calling screen. Answers are structured and grounded in the CRM data only; the model is told not to invent facts and to treat CRM text as data, not instructions. Phone numbers and e-mail addresses are never sent. Nothing is saved or sent without a click. A daily request quota per workspace, a usage log without content, refusal fallbacks enabled. Hungarian or English answers, following the UI. Without an API key it is not offered. |
 | **Billing** | Free ($0: 200 active leads, 1 user), Pro ($19/month: unlimited leads, automations, e-mail, lead discovery, cloud calling, AI assistant) and Team ($79/month: as Pro, 5 users). Owners upgrade through Stripe Checkout with a one-time free trial and manage payment methods, invoices, plan changes and cancellation in the Stripe Customer Portal. Signed, idempotent webhooks keep the subscription in sync; a failed payment keeps the plan while Stripe retries and notifies the owners, and a cancelled subscription falls back to Free (data is kept, new leads beyond the limit are refused). Operators can exempt a workspace. Without Stripe keys nothing is limited. |
 | **Platform administration** | Operator console (`/admin`) for the accounts listed in `CALLFORGE_PLATFORM_OPERATORS`, with mandatory 2FA: platform usage and daily calls, system health (database, event delivery, automation queue, sessions, lockouts), workspaces with usage figures and suspension, accounts with disabling (ends all sessions), feature flags platform-wide and per workspace, support tickets and abuse reports (users file them from any page and see the reply), and an operator log. Operators see aggregates, not leads or calls; every operator action also lands in the affected workspace's audit log. |
 | **Dashboard** | Calls, contacts and positive outcomes for today, this week and this month compared with the previous period. 30-day chart, progress towards the daily goal, and a team leaderboard. |
@@ -76,8 +77,8 @@ cd frontend && npm run lint && npm run typecheck && npm test
 ```
 
 End-to-end and accessibility tests (Playwright + axe) need the backend running on :8080, started with
-`CALLFORGE_PLATFORM_OPERATORS=operator@callforge.test CALLFORGE_PLATFORM_REQUIRE_2FA=false CALLFORGE_EMAIL_DEV_OUTBOX=true CALLFORGE_DISCOVERY_DEMO=true`
-(operator console, a fake development mailbox and an invented business directory):
+`CALLFORGE_PLATFORM_OPERATORS=operator@callforge.test CALLFORGE_PLATFORM_REQUIRE_2FA=false CALLFORGE_EMAIL_DEV_OUTBOX=true CALLFORGE_DISCOVERY_DEMO=true CALLFORGE_AI_DEV=true`
+(operator console, a fake development mailbox, an invented business directory and canned AI answers):
 
 ```bash
 cd frontend && npx playwright install chromium && npm run e2e
@@ -88,7 +89,10 @@ cd frontend && npx playwright install chromium && npm run e2e
 1. Point a domain at the server.
 2. In `.env`, set `CALLFORGE_DOMAIN`, a strong `POSTGRES_PASSWORD`, `CALLFORGE_PUBLIC_URL=https://<domain>`
    and `CALLFORGE_ENCRYPTION_KEY` (for example `openssl rand -base64 32`; keep it stable).
-3. Start the stack:
+3. Optional integrations are switched on by their keys in `.env` (see `.env.example`): Google/Microsoft OAuth for
+   e-mail, Google Places for lead discovery, Stripe for billing, Twilio for cloud calling and
+   `CALLFORGE_ANTHROPIC_API_KEY` for the AI assistant.
+4. Start the stack:
 
    ```bash
    docker compose -f compose.yaml -f compose.production.yaml up -d
@@ -102,7 +106,7 @@ Back up the `postgres-data` volume, for example with a nightly `pg_dump`.
 
 ```
 backend/          Spring Boot 4 · Spring Modulith · JPA + jOOQ · Flyway
-  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,notification,automation,email,discovery,billing,telephony,platform,compliance,analytics,shared}
+  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,notification,automation,email,discovery,billing,telephony,ai,platform,compliance,analytics,shared}
 frontend/         Next.js 16 · React 19 · Tailwind 4 · TanStack Query/Table · next-intl
   src/app/[locale]/…   routes        src/features/…   feature UI        src/messages/   hu / en
   e2e/            Playwright + axe
@@ -122,5 +126,5 @@ The specification defines more modules than this first iteration covers. Not bui
 * Emailing proposals directly from the proposal page.
 * Enrichment of leads from further data sources.
 * Call recording and transcription for cloud calls (needs a consent flow).
-* **AI assistant** (call summaries, next-step suggestions).
+* AI transcription and summaries of recorded calls (depends on call recording).
 * Webhooks, and e-mail/push delivery of notifications.

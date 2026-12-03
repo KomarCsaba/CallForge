@@ -1094,5 +1094,61 @@
       "CANCELED": "Lemondva",
       "INCOMPLETE": "Folyamatban"
     }
+  },
+  "ai": {
+    "title": "AI asszisztens",
+    "score": "Pontozás",
+    "brief": "Cégösszefoglaló",
+    "summary": "Jegyzetek összegzése",
+    "email": "E-mail vázlat",
+    "emailGoal": "Az e-mail célja",
+    "emailGoalPlaceholder": "Pl. demó időpont egyeztetése (nem kötelező)",
+    "generate": "Generálás",
+    "working": "Dolgozom rajta…",
+    "nextStep": "Következő lépés",
+    "talkingPoints": "Beszédtémák",
+    "openQuestions": "Tisztázandó kérdések",
+    "actionItems": "Teendők",
+    "copy": "Másolás",
+    "copied": "Vágólapra másolva",
+    "copyFailed": "Nem sikerült a másolás",
+    "openInComposer": "Megnyitás a levélíróban",
+    "addToNotes": "Hozzáadás a jegyzetekhez",
+    "addedToNotes": "Hozzáadva a jegyzetekhez",
+    "summaryNoteHeading": "AI összegzés",
+    "disclaimer": "Az AI javaslatai a CRM-ben tárolt adatokon alapulnak, és tévedhetnek. Ellenőrizd őket, mielőtt felhasználod; semmi nem mentődik automatikusan.",
+    "ratings": {
+      "HOT": "Forró",
+      "WARM": "Langyos",
+      "COLD": "Hideg"
+    },
+    "sentiments": {
+      "POSITIVE": "Pozitív",
+      "NEUTRAL": "Semleges",
+      "NEGATIVE": "Negatív"
+    },
+    "scriptGenerator": "Szkript generálása AI-jal",
+    "scriptGeneratorHint": "Add meg az ajánlatot, és az AI megírja a hívási szkript vázlatát. Mentés előtt átnézheted.",
+    "offer": "Ajánlat / termék",
+    "audience": "Célközönség",
+    "callGoal": "A hívás célja",
+    "campaign": "Kampány",
+    "noCampaign": "Nincs kampány",
+    "objections": "Kifogások",
+    "saveObjections": "A kifogásokat add hozzá a kifogáskezelő listához",
+    "back": "Vissza",
+    "createScript": "Szkript létrehozása",
+    "steps": {
+      "opening": "Nyitás",
+      "discovery": "Igényfelmérés",
+      "pitch": "Ajánlat",
+      "close": "Zárás",
+      "next": "Tovább"
+    },
+    "objectionHelper": "AI kifogáskezelés",
+    "objectionInput": "Az ügyfél kifogása",
+    "objectionPlaceholder": "Pl. „Túl drága” vagy „Már van szállítónk”",
+    "suggest": "Javaslat",
+    "followUp": "Továbbvivő kérdés"
   }
 }

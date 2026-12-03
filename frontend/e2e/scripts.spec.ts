@@ -15,7 +15,8 @@ test("a campaign script guides the call and edits create new versions", async ({
   await page.getByRole("button", { name: "New campaign" }).click();
   await page.getByRole("dialog").getByLabel("Campaign name").fill("Script campaign");
   await page.getByRole("dialog").getByRole("button", { name: "Create" }).click();
-  await page.getByRole("link", { name: "Script campaign" }).click();
+  // Follow the link's address: under load a click can navigate while Playwright still retries on the detached link.
+  await page.goto((await page.getByRole("link", { name: "Script campaign" }).getAttribute("href"))!);
   await page.getByLabel("Call script").selectOption({ label: "Basic cold call (v1)" });
   await expect(page.getByRole("link", { name: "Script →" })).toBeVisible();
   await page.getByRole("button", { name: /Add every lead/ }).click();

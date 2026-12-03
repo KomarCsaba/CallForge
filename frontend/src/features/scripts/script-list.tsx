@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
 import { EmptyState, PageHeader, Skeleton } from "@/components/ui/misc";
+import { ScriptGeneratorButton } from "@/features/ai/script-generator";
 import { useCampaigns, useCan } from "@/features/shared/hooks";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/lib/utils";
@@ -41,7 +42,12 @@ export function ScriptList() {
   return (
     <div className="space-y-5">
       <PageHeader title={t("title")}>
-        {can.manageCampaigns ? <Button onClick={() => create.mutate()} disabled={create.isPending}><Plus /> {t("new")}</Button> : null}
+        {can.manageCampaigns ? (
+          <div className="flex gap-2">
+            <ScriptGeneratorButton />
+            <Button onClick={() => create.mutate()} disabled={create.isPending}><Plus /> {t("new")}</Button>
+          </div>
+        ) : null}
       </PageHeader>
       {scripts.isPending ? <Skeleton className="h-40" /> : scripts.data?.length === 0 ? (
         <Card><EmptyState icon={<FileText />} title={t("empty")} /></Card>

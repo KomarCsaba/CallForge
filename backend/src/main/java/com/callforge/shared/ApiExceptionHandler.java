@@ -49,6 +49,11 @@ class ApiExceptionHandler {
                 .header(org.springframework.http.HttpHeaders.RETRY_AFTER, String.valueOf(seconds)).body(pd);
     }
 
+    @ExceptionHandler(ServiceUnavailableException.class)
+    ProblemDetail unavailable(ServiceUnavailableException e) {
+        return problem(HttpStatus.SERVICE_UNAVAILABLE, e.code(), e.getMessage());
+    }
+
     @ExceptionHandler(BadRequestException.class)
     ProblemDetail badRequest(BadRequestException e) {
         return problem(HttpStatus.BAD_REQUEST, "bad-request", e.getMessage());

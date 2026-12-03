@@ -18,7 +18,8 @@ test("a rep can create a lead, put it in a campaign and log a call", async ({ pa
   await page.getByRole("button", { name: "New campaign" }).click();
   await page.getByRole("dialog").getByLabel("Campaign name").fill("E2E campaign");
   await page.getByRole("dialog").getByRole("button", { name: "Create" }).click();
-  await page.getByRole("link", { name: "E2E campaign" }).click();
+  // Follow the link's address: under load a click can navigate while Playwright still retries on the detached link.
+  await page.goto((await page.getByRole("link", { name: "E2E campaign" }).getAttribute("href"))!);
   await page.getByRole("button", { name: /Add every lead/ }).click();
   await page.getByRole("button", { name: "Activate" }).click();
 

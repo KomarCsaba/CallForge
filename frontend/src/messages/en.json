@@ -1094,5 +1094,61 @@
       "CANCELED": "Cancelled",
       "INCOMPLETE": "Pending"
     }
+  },
+  "ai": {
+    "title": "AI assistant",
+    "score": "Score",
+    "brief": "Company brief",
+    "summary": "Summarize notes",
+    "email": "E-mail draft",
+    "emailGoal": "Goal of the e-mail",
+    "emailGoalPlaceholder": "E.g. book a demo (optional)",
+    "generate": "Generate",
+    "working": "Working on it…",
+    "nextStep": "Next step",
+    "talkingPoints": "Talking points",
+    "openQuestions": "Open questions",
+    "actionItems": "Action items",
+    "copy": "Copy",
+    "copied": "Copied to clipboard",
+    "copyFailed": "Could not copy",
+    "openInComposer": "Open in composer",
+    "addToNotes": "Add to notes",
+    "addedToNotes": "Added to notes",
+    "summaryNoteHeading": "AI summary",
+    "disclaimer": "AI suggestions are based on the data in your CRM and can be wrong. Review them before you use them; nothing is saved automatically.",
+    "ratings": {
+      "HOT": "Hot",
+      "WARM": "Warm",
+      "COLD": "Cold"
+    },
+    "sentiments": {
+      "POSITIVE": "Positive",
+      "NEUTRAL": "Neutral",
+      "NEGATIVE": "Negative"
+    },
+    "scriptGenerator": "Generate script with AI",
+    "scriptGeneratorHint": "Describe the offer and the AI drafts a call script. You can review it before saving.",
+    "offer": "Offer / product",
+    "audience": "Target audience",
+    "callGoal": "Goal of the call",
+    "campaign": "Campaign",
+    "noCampaign": "No campaign",
+    "objections": "Objections",
+    "saveObjections": "Add the objections to the objection list",
+    "back": "Back",
+    "createScript": "Create script",
+    "steps": {
+      "opening": "Opening",
+      "discovery": "Discovery",
+      "pitch": "Pitch",
+      "close": "Close",
+      "next": "Next"
+    },
+    "objectionHelper": "AI objection handling",
+    "objectionInput": "The prospect's objection",
+    "objectionPlaceholder": "E.g. \"Too expensive\" or \"We already have a supplier\"",
+    "suggest": "Suggest",
+    "followUp": "Follow-up question"
   }
 }

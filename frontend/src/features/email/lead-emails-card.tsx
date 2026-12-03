@@ -15,6 +15,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime, toDateTimeLocal } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspace";
+import { useEmailDraftStore } from "./email-draft-store";
 import { useEmailStatus, useEmailTemplates } from "./email-settings";
 
 const TONE = { SCHEDULED: "primary", SENDING: "primary", SENT: "success", FAILED: "danger", CANCELLED: "neutral", RECEIVED: "warning" } as const;
@@ -27,6 +28,8 @@ export function LeadEmailsCard({ lead, readOnly }: { lead: LeadDetails; readOnly
   const queryClient = useQueryClient();
   const [composing, setComposing] = useState(false);
   const [open, setOpen] = useState<EmailMessage | null>(null);
+  const pending = useEmailDraftStore((s) => (s.pending?.leadId === lead.id ? s.pending : null));
+  const clearPending = useEmailDraftStore((s) => s.clear);
   const messages = useQuery({
     queryKey: ["lead-emails", ws, lead.id], queryFn: () => api<EmailMessage[]>(`/leads/${lead.id}/emails`), enabled: !!ws,
   });
@@ -69,7 +72,9 @@ export function LeadEmailsCard({ lead, readOnly }: { lead: LeadDetails; readOnly
           ))}
         </ul>
       </CardContent>
-      {composing ? <ComposeDialog lead={lead} onClose={() => setComposing(false)} /> : null}
+      {composing || pending ? (
+        <ComposeDialog lead={lead} initial={pending ?? undefined} onClose={() => { setComposing(false); clearPending(); }} />
+      ) : null}
       {open ? (
         <Dialog open onOpenChange={(o) => !o && setOpen(null)}>
           <DialogContent title={open.subject} description={`${open.fromAddress ?? open.senderName ?? ""} → ${open.toAddress}`}>
@@ -83,14 +88,16 @@ export function LeadEmailsCard({ lead, readOnly }: { lead: LeadDetails; readOnly
   );
 }
 
-function ComposeDialog({ lead, onClose }: { lead: LeadDetails; onClose: () => void }) {
+function ComposeDialog({ lead, initial, onClose }: {
+  lead: LeadDetails; initial?: { subject: string; body: string }; onClose: () => void;
+}) {
   const t = useTranslations("email");
   const tc = useTranslations("common");
   const queryClient = useQueryClient();
   const status = useEmailStatus();
   const templates = useEmailTemplates();
   const defaultTo = lead.contacts.find((c) => c.id === lead.primaryContactId)?.email ?? lead.contacts.find((c) => c.email)?.email ?? "";
-  const [draft, setDraft] = useState({ to: defaultTo ?? "", subject: "", body: "", later: false, sendAt: "", stopOnReply: true });
+  const [draft, setDraft] = useState({ to: defaultTo ?? "", subject: initial?.subject ?? "", body: initial?.body ?? "", later: false, sendAt: "", stopOnReply: true });
   const send = useMutation({
     mutationFn: () => api<EmailMessage>(`/leads/${lead.id}/emails`, {
       method: "POST",

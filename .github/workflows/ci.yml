@@ -75,7 +75,7 @@ jobs:
         working-directory: backend
         run: |
           mvn -B -q -DskipTests package
-          CALLFORGE_PLATFORM_OPERATORS=operator@callforge.test CALLFORGE_PLATFORM_REQUIRE_2FA=false CALLFORGE_EMAIL_DEV_OUTBOX=true CALLFORGE_DISCOVERY_DEMO=true \
+          CALLFORGE_PLATFORM_OPERATORS=operator@callforge.test CALLFORGE_PLATFORM_REQUIRE_2FA=false CALLFORGE_EMAIL_DEV_OUTBOX=true CALLFORGE_DISCOVERY_DEMO=true CALLFORGE_AI_DEV=true \
             nohup java -jar target/callforge-backend-*.jar > backend.log 2>&1 &
           for i in $(seq 1 60); do curl -fs localhost:8080/actuator/health && exit 0; sleep 2; done
           cat backend.log; exit 1

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { EmptyState, Kbd, PageHeader, Skeleton } from "@/components/ui/misc";
+import { ObjectionHelper } from "@/features/ai/objection-helper";
 import { CallScriptPanel } from "@/features/scripts/call-script-panel";
 import { useCampaigns, useCan, useCurrentWorkspace, useMe, useOutcomes } from "@/features/shared/hooks";
 import { Link } from "@/i18n/navigation";
@@ -404,6 +405,8 @@ function CallCard({ sessionId, item, onDone }: { sessionId: string; item: NextLe
             offer: campaign?.offerName, city: lead.company.city, industry: lead.company.industry,
           }} />
         ) : null}
+
+        <ObjectionHelper leadId={lead.id} campaignId={campaignId} />
 
         <Card>
           <CardHeader><CardTitle>{t("history")}</CardTitle></CardHeader>

@@ -116,6 +116,17 @@ callforge:
       twiml-app-sid: ${CALLFORGE_TWILIO_TWIML_APP_SID:}
       caller-id: ${CALLFORGE_TWILIO_CALLER_ID:}
     token-ttl: 1h
+  ai:
+    # AI assistant (Claude). Without an API key it is not offered.
+    api-key: ${CALLFORGE_ANTHROPIC_API_KEY:}
+    model: ${CALLFORGE_AI_MODEL:claude-opus-5-5}
+    effort: ${CALLFORGE_AI_EFFORT:medium}        # low, medium, high
+    max-tokens: 16000
+    # Re-run requests declined by the model's safety classifiers on Anthropic's recommended fallback model.
+    refusal-fallbacks: ${CALLFORGE_AI_REFUSAL_FALLBACKS:true}
+    daily-quota: ${CALLFORGE_AI_DAILY_QUOTA:200}  # requests per workspace and day
+    # Development only: canned answers instead of a model, so the flow can be tried without a key.
+    dev: ${CALLFORGE_AI_DEV:false}
   platform:
     # Comma-separated e-mail addresses of the accounts that may use the operator console.
     operator-emails: ${CALLFORGE_PLATFORM_OPERATORS:}

@@ -99,6 +99,22 @@ function pageLanguage(): "hu" | "en" {
 
 /** Error codes whose message the user acts on, in the page's language (the server answers in English). */
 const LOCALIZED: Record<string, { hu: string; en: string }> = {
+  "ai-quota": {
+    hu: "Elérted a munkaterület napi AI-keretét. Holnap újra használhatod.",
+    en: "Your workspace has used today's AI requests. You can use the assistant again tomorrow.",
+  },
+  "ai-declined": {
+    hu: "Az AI ezt a kérést nem tudta teljesíteni. Fogalmazd át, vagy próbáld más adatokkal.",
+    en: "The AI could not help with this request. Rephrase it or try with different data.",
+  },
+  "ai-unavailable": {
+    hu: "Az AI szolgáltatás most nem érhető el. Próbáld újra később.",
+    en: "The AI service is not available right now. Please try again later.",
+  },
+  "ai-not-configured": {
+    hu: "Az AI asszisztens nincs beállítva ezen a szerveren.",
+    en: "The AI assistant is not configured on this server.",
+  },
   "plan-limit-leads": {
     hu: "Elérted a csomagod lead-korlátját. Válts nagyobb csomagra a Beállítások → Előfizetés alatt, vagy archiváld a felesleges leadeket.",
     en: "Your plan's lead limit is reached. Upgrade under Settings → Subscription, or archive leads you no longer need.",

@@ -63,5 +63,11 @@ Please do not open a public issue. Report vulnerabilities privately through GitH
   that call's number once, for its owner only, and never a suppressed number. Voice tokens expire after an
   hour and cannot receive calls.
 
+* The AI assistant sends Anthropic only the CRM fields a task needs, never phone numbers or e-mail addresses, and
+  stores no prompts or answers (only task, lead, user and token counts). CRM text is fenced off as data in the
+  prompt so instructions hidden in notes are not followed, and every suggestion needs a person to apply it. Viewers
+  cannot use it; requests are limited per workspace and day. Under Anthropic's commercial terms API inputs and
+  outputs are not used for model training; see Anthropic's data retention policy for how long they are kept.
+
 ## Planned
 Signed outgoing webhooks, WebAuthn/passkeys, and enforcing 2FA per workspace.

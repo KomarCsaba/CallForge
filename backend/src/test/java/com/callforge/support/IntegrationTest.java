@@ -37,6 +37,7 @@ public abstract class IntegrationTest {
         registry.add("callforge.discovery.demo", () -> true);
         registry.add("callforge.discovery.allow-private-addresses", () -> true);
         registry.add("callforge.discovery.check-interval", () -> "1h");
+        registry.add("callforge.ai.dev", () -> true);
         if (POSTGRES != null) {
             registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
             registry.add("spring.datasource.username", POSTGRES::getUsername);

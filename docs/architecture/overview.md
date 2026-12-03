@@ -39,7 +39,8 @@ Every tenant-owned table has a `workspace_id`. Controllers receive a `WorkspaceA
 argument, resolved from the `X-Workspace-Id` header after a membership check. Services
 take it as their first parameter and filter every query by `access.workspaceId()`. An id from
 another workspace yields **404**, never 403, so ids cannot be probed. PostgreSQL row-level
-security is planned as a second line of defense (see the roadmap).
+security is the second line of defense: a workspace request's connection can only see that workspace's rows
+(see [ADR 0004](../adr/0004-row-level-security.md)).
 
 ## Calling engine
 
@@ -63,8 +64,8 @@ ever dialing the same lead.
   * `suppress` outcomes put the number on the workspace suppression list, and the
     engine refuses to dial suppressed numbers.
 * **Native calling**: the UI opens a `tel:` link. The call goes through the rep's own phone or
-  softphone and the backend only records timing and outcome. Cloud calling (Twilio and similar) can be
-  added behind the existing `CallMode.CLOUD` column.
+  softphone and the backend only records timing and outcome. Cloud calling from the browser uses
+  `CallMode.CLOUD` (see below).
 
 ## Live updates
 
@@ -143,6 +144,31 @@ is a cloud call of the same user, not completed, not dialled before (the Twilio 
 at most ten minutes old and not on the do-not-call list, and answers with a `<Dial>` to the stored number.
 Status callbacks record Twilio's status and duration; a final status is never overwritten by a late
 earlier one, and the provider's duration replaces the browser's timer for the call record.
+
+## AI assistant
+
+The `ai` module asks Claude for structured suggestions: a lead score, a company brief, a note summary, an e-mail
+draft, a call script and objection answers. `AiProvider` has two implementations: `ClaudeProvider` (the official
+Anthropic Java SDK; model `claude-opus-5-5` by default, effort `medium`) and a canned development provider
+(`callforge.ai.dev`) for tests and end-to-end runs. Every answer type is a Java record; the SDK derives a JSON
+schema from it and the API's structured outputs guarantee a parseable answer, so the backend never parses free
+text.
+
+* **Data minimisation.** `AiAssistant` builds the prompt from the fields a task needs: company, industry, size,
+  city, website check segment, lead status and value, contact names and job titles, notes and the last 20 calls
+  (outcome, length, notes). Phone numbers and e-mail addresses are left out. CRM text sits inside
+  `<crm_data>` tags, and the system prompt tells the model to treat it as data, never as instructions, and not to
+  invent facts: whatever the data does not say becomes an open question.
+* **Suggestions only.** Nothing is written by the assistant. The UI applies a draft through the ordinary APIs
+  (composer, notes, scripts, objection list) when the user clicks.
+* **Refusals.** Requests go out with `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`), so a request
+  that a safety classifier declines is re-run server-side on Anthropic's recommended model for that category.
+  A refusal that remains, or an answer cut off at `max_tokens`, is reported as `ai-declined` / `ai-unavailable`
+  (HTTP 503) and does not count against the quota.
+* **Quota and log.** Each request is reserved in `ai_requests` (an advisory lock per workspace serialises the
+  daily-quota check), the model is called outside any database transaction, and the row is then marked done or
+  failed with its token counts. Prompts and answers are not stored. The feature sits behind the `AI_ASSISTANT`
+  flag, which is a paid-plan feature.
 
 ## Billing
 
