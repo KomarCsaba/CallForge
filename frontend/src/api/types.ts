@@ -34,6 +34,14 @@ export type UpcomingTasks = S["UpcomingTasks"];
 export type TaskType = TaskView["type"];
 export type Dashboard = S["Dashboard"];
 export type CampaignAnalytics = S["CampaignAnalytics"];
+export type PipelineView = S["PipelineView"];
+export type StageView = S["StageView"];
+export type StageKind = StageView["kind"];
+export type DealView = S["DealView"];
+export type DealDetails = S["DealDetails"];
+export type SaveDeal = S["SaveDeal"];
+export type CreateDeal = S["CreateDeal"];
+export type SavePipeline = S["SavePipeline"];
 
 export const LEAD_STATUSES: LeadStatus[] = [
   "NEW", "ATTEMPTED", "CONTACTED", "INTERESTED", "PROPOSAL_REQUESTED", "WON", "LOST", "DISQUALIFIED",

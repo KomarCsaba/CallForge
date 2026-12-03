@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/misc";
+import { PipelineSettingsCard } from "@/features/pipeline/pipeline-settings";
 import { useCan, useCurrentWorkspace, useMe, useMembers, useOutcomes } from "@/features/shared/hooks";
 
 export function SettingsView() {
@@ -24,6 +25,7 @@ export function SettingsView() {
       {can.manageMembers ? <WorkspaceCard /> : null}
       <MembersCard />
       {can.manageCampaigns ? <OutcomesCard /> : null}
+      {can.manageWorkspace ? <PipelineSettingsCard /> : null}
     </div>
   );
 }

@@ -36,6 +36,12 @@ interface LeadRepository extends JpaRepository<Lead, UUID> {
     Optional<Lead> findByIdAndWorkspaceId(UUID id, UUID workspaceId);
 
     List<Lead> findByWorkspaceIdAndIdIn(UUID workspaceId, Collection<UUID> ids);
+
+    @org.springframework.data.jpa.repository.Query("""
+            select l.id, c.name from Lead l, Company c
+             where c.id = l.companyId and l.workspaceId = :workspaceId and l.id in :ids
+            """)
+    List<Object[]> companyNames(UUID workspaceId, Collection<UUID> ids);
 }
 
 interface LeadStatusChangeRepository extends JpaRepository<LeadStatusChange, UUID> {

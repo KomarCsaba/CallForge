@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CheckSquare, Flame, LayoutDashboard, LogOut, Megaphone, Phone, Settings, Users,
+  KanbanSquare,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
@@ -15,10 +16,13 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspace";
 
+const MOBILE_TABS = ["dashboard", "call", "leads", "pipeline", "tasks"];
+
 const NAV = [
   { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
   { href: "/call", key: "call", icon: Phone },
   { href: "/leads", key: "leads", icon: Users },
+  { href: "/pipeline", key: "pipeline", icon: KanbanSquare },
   { href: "/campaigns", key: "campaigns", icon: Megaphone },
   { href: "/tasks", key: "tasks", icon: CheckSquare },
   { href: "/settings", key: "settings", icon: Settings },
@@ -124,7 +128,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="min-w-0 px-4 pb-24 pt-5 md:px-8 md:pb-10 md:pt-7">{children}</main>
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-background/95 backdrop-blur md:hidden"
            aria-label="Mobile">
-        {NAV.filter((n) => n.key !== "settings").map(({ href, key, icon: Icon }) => {
+        {NAV.filter((n) => MOBILE_TABS.includes(n.key)).map(({ href, key, icon: Icon }) => {
           const active = pathname.startsWith(href);
           return (
             <Link key={href} href={href}

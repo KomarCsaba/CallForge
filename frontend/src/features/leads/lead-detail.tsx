@@ -18,6 +18,7 @@ import { outcomeLabel } from "@/features/calling/outcome-label";
 import { useCan, useCurrentWorkspace, useMembers, useOutcomes } from "@/features/shared/hooks";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime, formatDuration, toDateTimeLocal } from "@/lib/utils";
+import { LeadDealsCard } from "@/features/pipeline/lead-deals-card";
 import { StatusBadge } from "./status-badge";
 
 interface FormValues {
@@ -183,6 +184,7 @@ export function LeadDetail({ id }: { id: string }) {
         <div className="space-y-4">
           <PhonesCard lead={l} readOnly={readOnly} />
           <ContactsCard lead={l} readOnly={readOnly} />
+          <LeadDealsCard leadId={l.id} leadName={l.company.name} readOnly={readOnly} />
           <TasksCard leadId={l.id} tasks={tasks.data ?? []} readOnly={readOnly} />
         </div>
       </div>

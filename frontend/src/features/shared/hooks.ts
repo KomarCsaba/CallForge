@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
-import type { CampaignView, MeResponse, MemberSummary, OutcomeView, WorkspaceSummary } from "@/api/types";
+import type { CampaignView, MeResponse, MemberSummary, OutcomeView, PipelineView, WorkspaceSummary } from "@/api/types";
 import { useWorkspaceStore } from "@/stores/workspace";
 
 export const queryKeys = {
@@ -10,7 +10,18 @@ export const queryKeys = {
   members: (ws: string | null) => ["members", ws] as const,
   campaigns: (ws: string | null) => ["campaigns", ws] as const,
   outcomes: (ws: string | null) => ["outcomes", ws] as const,
+  pipelines: (ws: string | null) => ["pipelines", ws] as const,
 };
+
+export function usePipelines() {
+  const ws = useWorkspaceStore((s) => s.workspaceId);
+  return useQuery({
+    queryKey: queryKeys.pipelines(ws),
+    queryFn: () => api<PipelineView[]>("/pipelines"),
+    enabled: !!ws,
+    staleTime: 5 * 60_000,
+  });
+}
 
 export function useMe() {
   return useQuery({
@@ -65,6 +76,7 @@ export function useCan() {
     manageCampaigns: manager,
     assignLeads: manager,
     manageMembers: role === "OWNER" || role === "ADMIN",
+    manageWorkspace: role === "OWNER" || role === "ADMIN",
     makeCalls: !!role && role !== "VIEWER",
     editLeads: !!role && role !== "VIEWER",
     viewTeam: manager || role === "VIEWER",

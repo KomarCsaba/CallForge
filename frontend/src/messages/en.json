@@ -33,7 +33,8 @@
     "settings": "Settings",
     "logout": "Log out",
     "theme": "Toggle theme",
-    "language": "Language"
+    "language": "Language",
+    "pipeline": "Pipeline"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -312,5 +313,50 @@
     "suppress": "Do-not-call",
     "active": "Active",
     "switchWorkspace": "Switch business"
+  },
+  "pipeline": {
+    "title": "Sales pipeline",
+    "newDeal": "New deal",
+    "editDeal": "Edit deal",
+    "allOwners": "All reps",
+    "openValue": "Open deals",
+    "weightedValue": "Weighted value",
+    "wonValue": "Won (30 days)",
+    "collected": "Collected revenue",
+    "dealTitle": "Title",
+    "lead": "Customer",
+    "searchLead": "Search companies…",
+    "value": "Value",
+    "probability": "Probability (%)",
+    "probabilityHint": "Leave empty to use the stage default: {value}%",
+    "expectedClose": "Expected close",
+    "owner": "Owner",
+    "stage": "Stage",
+    "notes": "Notes",
+    "collectedRevenue": "Revenue collected",
+    "lostReason": "Lost reason",
+    "lostTitle": "Why was the deal lost?",
+    "move": "Move",
+    "emptyColumn": "Drop a deal here",
+    "deals": "Deals",
+    "noDeals": "No deals for this customer yet.",
+    "history": "Stage changes",
+    "delete": "Delete",
+    "status": {
+      "OPEN": "Open",
+      "WON": "Won",
+      "LOST": "Lost"
+    },
+    "kind": {
+      "OPEN": "Open",
+      "WON": "Won",
+      "LOST": "Lost"
+    },
+    "stages": "Pipeline stages",
+    "stageName": "Stage name",
+    "addStage": "Add stage",
+    "pipelineName": "Pipeline name",
+    "autoHint": "Deals are created automatically from positive call outcomes.",
+    "campaign": "Campaign"
   }
 }

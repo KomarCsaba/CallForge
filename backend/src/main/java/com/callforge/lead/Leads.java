@@ -87,6 +87,22 @@ public class Leads {
                 contactViews, phoneViews);
     }
 
+    /** Company names keyed by lead id, for modules that display leads in lists (pipeline, proposals). */
+    public java.util.Map<UUID, String> companyNames(UUID workspaceId, java.util.Collection<UUID> leadIds) {
+        if (leadIds.isEmpty()) return java.util.Map.of();
+        java.util.Map<UUID, String> names = new java.util.HashMap<>();
+        for (Object[] row : leads.companyNames(workspaceId, leadIds)) names.put((UUID) row[0], (String) row[1]);
+        return names;
+    }
+
+    /** Sets a lead's status on behalf of another module (e.g. a won deal), recording history. */
+    @Transactional
+    public void markStatus(UUID workspaceId, UUID leadId, LeadStatus status, UUID userId) {
+        Lead lead = load(workspaceId, leadId);
+        recordStatus(lead, status, userId);
+        lead.touch();
+    }
+
     public boolean exists(UUID workspaceId, UUID leadId) {
         return leads.findByIdAndWorkspaceId(leadId, workspaceId).isPresent();
     }

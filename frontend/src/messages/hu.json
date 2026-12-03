@@ -33,7 +33,8 @@
     "settings": "Beállítások",
     "logout": "Kijelentkezés",
     "theme": "Téma váltása",
-    "language": "Nyelv"
+    "language": "Nyelv",
+    "pipeline": "Pipeline"
   },
   "auth": {
     "loginTitle": "Bejelentkezés",
@@ -312,5 +313,50 @@
     "suppress": "Tiltólista",
     "active": "Aktív",
     "switchWorkspace": "Vállalkozás váltása"
+  },
+  "pipeline": {
+    "title": "Értékesítési pipeline",
+    "newDeal": "Új üzlet",
+    "editDeal": "Üzlet szerkesztése",
+    "allOwners": "Minden értékesítő",
+    "openValue": "Folyamatban lévő üzletek",
+    "weightedValue": "Súlyozott érték",
+    "wonValue": "Megnyert (30 nap)",
+    "collected": "Befolyt bevétel",
+    "dealTitle": "Megnevezés",
+    "lead": "Ügyfél",
+    "searchLead": "Cég keresése…",
+    "value": "Érték",
+    "probability": "Valószínűség (%)",
+    "probabilityHint": "Üresen hagyva a szakasz alapértéke: {value}%",
+    "expectedClose": "Várható zárás",
+    "owner": "Felelős",
+    "stage": "Szakasz",
+    "notes": "Megjegyzés",
+    "collectedRevenue": "Ténylegesen befolyt",
+    "lostReason": "Elvesztés oka",
+    "lostTitle": "Miért veszett el az üzlet?",
+    "move": "Áthelyezés",
+    "emptyColumn": "Húzz ide egy üzletet",
+    "deals": "Üzletek",
+    "noDeals": "Még nincs üzlet ehhez az ügyfélhez.",
+    "history": "Szakaszváltások",
+    "delete": "Törlés",
+    "status": {
+      "OPEN": "Nyitott",
+      "WON": "Megnyert",
+      "LOST": "Elveszett"
+    },
+    "kind": {
+      "OPEN": "Nyitott",
+      "WON": "Megnyert",
+      "LOST": "Elveszett"
+    },
+    "stages": "Pipeline szakaszai",
+    "stageName": "Szakasz neve",
+    "addStage": "Szakasz hozzáadása",
+    "pipelineName": "Pipeline neve",
+    "autoHint": "Pozitív hívási eredménynél az üzlet automatikusan létrejön.",
+    "campaign": "Kampány"
   }
 }
