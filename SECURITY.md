@@ -47,5 +47,11 @@ Please do not open a public issue. Report vulnerabilities privately through GitH
   line breaks (no header injection). A message is claimed before it is handed to the provider, so it is never
   sent twice, even with several backend instances.
 
+* The website check is the only feature that fetches user-supplied addresses. It allows only http and https on
+  ports 80 and 443, refuses user info in URLs, and resolves every redirect hop before connecting, refusing
+  loopback, private, link-local, carrier-grade NAT, multicast, unique-local and IPv4-mapped private addresses
+  (so cloud metadata endpoints cannot be reached). Responses are capped at 2 MB and 10 seconds.
+* Business directory searches are limited per workspace and day and logged with source and criteria.
+
 ## Planned
 Signed outgoing webhooks, WebAuthn/passkeys, and enforcing 2FA per workspace.

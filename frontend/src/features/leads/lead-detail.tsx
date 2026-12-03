@@ -19,6 +19,7 @@ import { useCan, useCurrentWorkspace, useFeatures, useMembers, useOutcomes } fro
 import { Link } from "@/i18n/navigation";
 import { formatDateTime, formatDuration, toDateTimeLocal } from "@/lib/utils";
 import { LeadEmailsCard } from "@/features/email/lead-emails-card";
+import { LeadWebsiteCard } from "@/features/discovery/website-check";
 import { LeadDealsCard } from "@/features/pipeline/lead-deals-card";
 import { LeadProposalsCard } from "@/features/proposals/lead-proposals-card";
 import { StatusBadge } from "./status-badge";
@@ -186,6 +187,7 @@ export function LeadDetail({ id }: { id: string }) {
 
         <div className="space-y-4">
           <PhonesCard lead={l} readOnly={readOnly} />
+          {hasFeature("LEAD_DISCOVERY") ? <LeadWebsiteCard lead={l} readOnly={readOnly} /> : null}
           <ContactsCard lead={l} readOnly={readOnly} />
           <LeadDealsCard leadId={l.id} leadName={l.company.name} readOnly={readOnly} />
           {hasFeature("PROPOSALS") ? <LeadProposalsCard leadId={l.id} leadName={l.company.name} readOnly={readOnly} /> : null}

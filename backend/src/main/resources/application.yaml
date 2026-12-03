@@ -84,6 +84,17 @@ callforge:
     dev-outbox: ${CALLFORGE_EMAIL_DEV_OUTBOX:false}
     send-interval: 20s
     sync-interval: 5m
+  discovery:
+    # Business directory search (Google Places API, Text Search). Without a key it is not offered.
+    google-places-api-key: ${CALLFORGE_GOOGLE_PLACES_API_KEY:}
+    # Development only: invented businesses so the flow can be tried without a key.
+    demo: ${CALLFORGE_DISCOVERY_DEMO:false}
+    daily-search-quota: ${CALLFORGE_DISCOVERY_DAILY_QUOTA:50}
+    # A website analysis is reused for this long before it is repeated.
+    check-max-age: 7d
+    check-interval: 5s
+    # Never enable in production: lets the website check reach private networks (tests only).
+    allow-private-addresses: false
   platform:
     # Comma-separated e-mail addresses of the accounts that may use the operator console.
     operator-emails: ${CALLFORGE_PLATFORM_OPERATORS:}

@@ -24,6 +24,7 @@ The UI is in Hungarian and English and works on desktop and mobile.
 | **Notifications** | In-app notifications for assigned tasks and leads, task reminders shortly before they are due, proposal views and decisions, and new workspace memberships. Delivered live over Server-Sent Events (fanned out across instances with PostgreSQL `LISTEN/NOTIFY`), which also refresh open dashboards when a colleague logs a call. |
 | **Automation** | Rules of the form *when* (call completed, deal moved, proposal opened/accepted/declined, lead assigned) *if* (conditions on outcome, stage, owner, value…) *then* (create task, set status or priority, add to campaign, notify). Runs are queued in PostgreSQL and executed by a `SKIP LOCKED` worker with retries and exponential backoff, a full run history with manual retry, duplicate protection per event, a per-lead cooldown against loops and an hourly cap per workspace. Ready-made templates. |
 | **E-mail** | Each user connects their own Gmail (Gmail API) or Outlook (Microsoft Graph) mailbox with OAuth 2.0; tokens are stored encrypted. Write to a lead from its card with workspace templates (`{{firstName}}`, `{{company}}`…), send now or schedule follow-ups, and see the full history per lead. Replies are picked up every five minutes; a reply or a do-not-contact flag stops pending follow-ups, and the sender is notified. Without OAuth credentials the providers are simply not offered. |
+| **Lead discovery** | Search a business directory (Google Places) by keywords, industry and city. Companies that are already leads are recognised by phone number, website domain or name and city. Each website can be analysed (reachability, HTTPS, mobile readiness, certificate, speed, outdated jQuery, old copyright year, Flash) to segment results into *no website*, *outdated*, *unreachable* and *fine*. Selected results become leads with their source recorded, optionally straight into a campaign. Every search is logged with its source and criteria, with a daily quota per workspace. The website check is also on each lead's page. Without an API key the directory is not offered. |
 | **Platform administration** | Operator console (`/admin`) for the accounts listed in `CALLFORGE_PLATFORM_OPERATORS`, with mandatory 2FA: platform usage and daily calls, system health (database, event delivery, automation queue, sessions, lockouts), workspaces with usage figures and suspension, accounts with disabling (ends all sessions), feature flags platform-wide and per workspace, support tickets and abuse reports (users file them from any page and see the reply), and an operator log. Operators see aggregates, not leads or calls; every operator action also lands in the affected workspace's audit log. |
 | **Dashboard** | Calls, contacts and positive outcomes for today, this week and this month compared with the previous period. 30-day chart, progress towards the daily goal, and a team leaderboard. |
 
@@ -73,8 +74,8 @@ cd frontend && npm run lint && npm run typecheck && npm test
 ```
 
 End-to-end and accessibility tests (Playwright + axe) need the backend running on :8080, started with
-`CALLFORGE_PLATFORM_OPERATORS=operator@callforge.test CALLFORGE_PLATFORM_REQUIRE_2FA=false CALLFORGE_EMAIL_DEV_OUTBOX=true`
-(operator console and a fake development mailbox):
+`CALLFORGE_PLATFORM_OPERATORS=operator@callforge.test CALLFORGE_PLATFORM_REQUIRE_2FA=false CALLFORGE_EMAIL_DEV_OUTBOX=true CALLFORGE_DISCOVERY_DEMO=true`
+(operator console, a fake development mailbox and an invented business directory):
 
 ```bash
 cd frontend && npx playwright install chromium && npm run e2e
@@ -99,7 +100,7 @@ Back up the `postgres-data` volume, for example with a nightly `pg_dump`.
 
 ```
 backend/          Spring Boot 4 · Spring Modulith · JPA + jOOQ · Flyway
-  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,notification,automation,email,platform,compliance,analytics,shared}
+  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,notification,automation,email,discovery,platform,compliance,analytics,shared}
 frontend/         Next.js 16 · React 19 · Tailwind 4 · TanStack Query/Table · next-intl
   src/app/[locale]/…   routes        src/features/…   feature UI        src/messages/   hu / en
   e2e/            Playwright + axe
@@ -116,9 +117,9 @@ for KPI definitions.
 
 The specification defines more modules than this first iteration covers. Not built yet:
 
-* **Email** (templates, sending, sequences), including emailing proposals directly.
-* **Lead discovery** (public business directories) and enrichment.
+* Emailing proposals directly from the proposal page.
+* Enrichment of leads from further data sources.
 * **Cloud calling** (VoIP provider, recording, transcription). The data model already has `CallMode.CLOUD`.
-* **AI assistant** (call summaries, next-step suggestions) and **automation rules**.
-* **Billing** (plans, seats) and **platform administration**.
+* **AI assistant** (call summaries, next-step suggestions).
+* **Billing** (plans, seats).
 * Webhooks, and e-mail/push delivery of notifications.

@@ -38,7 +38,8 @@
     "scripts": "Szkriptek",
     "proposals": "Ajánlatok",
     "automations": "Automatizálás",
-    "admin": "Platform admin"
+    "admin": "Platform admin",
+    "discovery": "Lead-keresés"
   },
   "auth": {
     "loginTitle": "Bejelentkezés",
@@ -599,7 +600,9 @@
       "email_connected": "Postafiók csatlakoztatva",
       "email_disconnected": "Postafiók leválasztva",
       "email_sent": "E-mail elküldve",
-      "email_scheduled": "E-mail időzítve"
+      "email_scheduled": "E-mail időzítve",
+      "discovery_searched": "Lead-keresés",
+      "discovery_imported": "Leadek importálása keresésből"
     }
   },
   "notifications": {
@@ -951,6 +954,91 @@
       "DO_NOT_CONTACT": "Nem ment el: a lead tiltólistán van.",
       "BY_USER": "Visszavonva.",
       "DISCONNECTED": "Nem ment el: a postafiókot leválasztották."
+    }
+  },
+  "discovery": {
+    "title": "Lead-keresés",
+    "quota": "Mai keresések: {used}/{total}",
+    "disabled": "A lead-keresés ebben a munkaterületben nincs bekapcsolva.",
+    "notConfigured": "Nincs beállított cégadatbázis.",
+    "notConfiguredHint": "Az üzemeltető a CALLFORGE_GOOGLE_PLACES_API_KEY megadásával kapcsolhatja be a Google Places keresést.",
+    "keywords": "Kulcsszavak",
+    "keywordsHint": "pl. webshop, autószerviz",
+    "industry": "Iparág",
+    "industryHint": "pl. pékség",
+    "city": "Város",
+    "country": "Ország",
+    "limit": "Találat",
+    "search": "Keresés",
+    "sourceNote": "Forrás: {source}. Minden keresés naplózva (forrás, feltételek, időpont).",
+    "startTitle": "Keress cégeket iparág és város szerint",
+    "startHint": "A már meglévő leadeket megjelöljük, a weboldalakat pedig ellenőrizheted: nincs weboldal, elavult, nem elérhető vagy rendben.",
+    "results": "{count} találat",
+    "checkWebsites": "Weboldalak ellenőrzése",
+    "campaign": "Kampány",
+    "noCampaign": "Kampány nélkül",
+    "import": "Importálás ({count})",
+    "filter": "Szűrés szegmens szerint",
+    "selectAll": "Összes kijelölése",
+    "company": "Cég",
+    "phone": "Telefon",
+    "website": "Weboldal",
+    "leadColumn": "Lead",
+    "details": "Részletek",
+    "importedLead": "Importálva",
+    "existingLead": "Már lead",
+    "newCompany": "Új",
+    "noResults": "Nincs a szűrőnek megfelelő találat.",
+    "history": "Korábbi keresések",
+    "noHistory": "Még nem kerestél.",
+    "resultCount": "{count} találat",
+    "compliance": "Csak nyilvános cégadatokat használunk. Hívás előtt ellenőrizd a tiltólistát, és tartsd tiszteletben a „ne keressenek” kéréseket.",
+    "checksQueued": "{count} weboldal ellenőrzése elindult.",
+    "imported": "{imported} lead importálva, {skipped} kihagyva.",
+    "websiteCheck": "Weboldal",
+    "check": "Ellenőrzés",
+    "recheck": "Újraellenőrzés",
+    "notChecked": "Még nincs ellenőrizve.",
+    "responseTime": "{ms} ms",
+    "sources": {
+      "GOOGLE_PLACES": "Google Places",
+      "DEMO": "Demó adatok"
+    },
+    "filters": {
+      "ALL": "Mind",
+      "NEW": "Új cégek",
+      "NONE": "Nincs weboldal",
+      "OUTDATED": "Elavult",
+      "UNREACHABLE": "Nem elérhető",
+      "OK": "Rendben",
+      "UNCHECKED": "Nem ellenőrzött",
+      "EXISTING": "Már lead",
+      "PENDING": "Folyamatban"
+    },
+    "segments": {
+      "NONE": "Nincs weboldal",
+      "UNCHECKED": "Nem ellenőrzött",
+      "PENDING": "Ellenőrzés…",
+      "UNREACHABLE": "Nem elérhető",
+      "OUTDATED": "Elavult",
+      "OK": "Rendben"
+    },
+    "issues": {
+      "none": "Nem találtunk problémát.",
+      "UNREACHABLE": "Az oldal nem érhető el",
+      "BLOCKED_ADDRESS": "Nem nyilvános cím, nem ellenőrizhető",
+      "HTTP_ERROR": "Hibás válasz (4xx/5xx)",
+      "NO_HTTPS": "Nincs HTTPS",
+      "NO_HTTPS_REDIRECT": "A http nem irányít át https-re",
+      "CERTIFICATE_EXPIRING": "Hamarosan lejár a tanúsítvány",
+      "SLOW": "Lassú betöltés (3 mp felett)",
+      "NOT_MOBILE_FRIENDLY": "Nem mobilbarát (nincs viewport)",
+      "NO_TITLE": "Nincs oldalcím",
+      "NO_DESCRIPTION": "Nincs meta leírás",
+      "OUTDATED_COPYRIGHT": "Régi copyright-évszám",
+      "OUTDATED_JQUERY": "Elavult jQuery",
+      "USES_FLASH": "Flash tartalom",
+      "HEAVY_PAGE": "Nagy méretű oldal"
     }
   }
 }

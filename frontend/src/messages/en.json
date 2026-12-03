@@ -38,7 +38,8 @@
     "scripts": "Scripts",
     "proposals": "Proposals",
     "automations": "Automations",
-    "admin": "Platform admin"
+    "admin": "Platform admin",
+    "discovery": "Lead discovery"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -599,7 +600,9 @@
       "email_connected": "Mailbox connected",
       "email_disconnected": "Mailbox disconnected",
       "email_sent": "E-mail sent",
-      "email_scheduled": "E-mail scheduled"
+      "email_scheduled": "E-mail scheduled",
+      "discovery_searched": "Lead discovery search",
+      "discovery_imported": "Leads imported from discovery"
     }
   },
   "notifications": {
@@ -951,6 +954,91 @@
       "DO_NOT_CONTACT": "Not sent: the lead is marked do-not-contact.",
       "BY_USER": "Cancelled.",
       "DISCONNECTED": "Not sent: the mailbox was disconnected."
+    }
+  },
+  "discovery": {
+    "title": "Lead discovery",
+    "quota": "Searches today: {used}/{total}",
+    "disabled": "Lead discovery is not enabled for this workspace.",
+    "notConfigured": "No business directory is configured.",
+    "notConfiguredHint": "The operator can enable Google Places search by setting CALLFORGE_GOOGLE_PLACES_API_KEY.",
+    "keywords": "Keywords",
+    "keywordsHint": "e.g. webshop, car repair",
+    "industry": "Industry",
+    "industryHint": "e.g. bakery",
+    "city": "City",
+    "country": "Country",
+    "limit": "Results",
+    "search": "Search",
+    "sourceNote": "Source: {source}. Every search is logged (source, criteria, time).",
+    "startTitle": "Find companies by industry and city",
+    "startHint": "Companies that are already leads are marked, and you can check their websites: none, outdated, unreachable or fine.",
+    "results": "{count} results",
+    "checkWebsites": "Check websites",
+    "campaign": "Campaign",
+    "noCampaign": "No campaign",
+    "import": "Import ({count})",
+    "filter": "Filter by segment",
+    "selectAll": "Select all",
+    "company": "Company",
+    "phone": "Phone",
+    "website": "Website",
+    "leadColumn": "Lead",
+    "details": "Details",
+    "importedLead": "Imported",
+    "existingLead": "Already a lead",
+    "newCompany": "New",
+    "noResults": "No results match the filter.",
+    "history": "Previous searches",
+    "noHistory": "No searches yet.",
+    "resultCount": "{count} results",
+    "compliance": "Only public business data is used. Check the do-not-call list before calling and respect opt-out requests.",
+    "checksQueued": "Checking {count} websites.",
+    "imported": "{imported} leads imported, {skipped} skipped.",
+    "websiteCheck": "Website",
+    "check": "Check",
+    "recheck": "Check again",
+    "notChecked": "Not checked yet.",
+    "responseTime": "{ms} ms",
+    "sources": {
+      "GOOGLE_PLACES": "Google Places",
+      "DEMO": "Demo data"
+    },
+    "filters": {
+      "ALL": "All",
+      "NEW": "New companies",
+      "NONE": "No website",
+      "OUTDATED": "Outdated",
+      "UNREACHABLE": "Unreachable",
+      "OK": "Fine",
+      "UNCHECKED": "Unchecked",
+      "EXISTING": "Already leads",
+      "PENDING": "Checking"
+    },
+    "segments": {
+      "NONE": "No website",
+      "UNCHECKED": "Unchecked",
+      "PENDING": "Checking…",
+      "UNREACHABLE": "Unreachable",
+      "OUTDATED": "Outdated",
+      "OK": "Fine"
+    },
+    "issues": {
+      "none": "No issues found.",
+      "UNREACHABLE": "The site cannot be reached",
+      "BLOCKED_ADDRESS": "Not a public address; not checked",
+      "HTTP_ERROR": "Error response (4xx/5xx)",
+      "NO_HTTPS": "No HTTPS",
+      "NO_HTTPS_REDIRECT": "http does not redirect to https",
+      "CERTIFICATE_EXPIRING": "Certificate expires soon",
+      "SLOW": "Slow to load (over 3 s)",
+      "NOT_MOBILE_FRIENDLY": "Not mobile-friendly (no viewport)",
+      "NO_TITLE": "No page title",
+      "NO_DESCRIPTION": "No meta description",
+      "OUTDATED_COPYRIGHT": "Old copyright year",
+      "OUTDATED_JQUERY": "Outdated jQuery",
+      "USES_FLASH": "Flash content",
+      "HEAVY_PAGE": "Large page"
     }
   }
 }

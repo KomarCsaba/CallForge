@@ -114,6 +114,23 @@ Every five minutes the threads of the last 30 days are read for replies; a new r
 `INBOUND` message (unique per provider message id), cancels the lead's pending follow-ups and notifies
 the sender.
 
+## Lead discovery
+
+A `BusinessDirectory` returns listings for a search; Google Places (Text Search, API key) and a demo
+directory for development are implemented, and only configured ones are offered. A search is serialised per
+workspace with an advisory lock, checked against the daily quota, and stored with its source and criteria
+(`discovery_searches`) together with its results. Each result is matched against the workspace's leads by
+E.164 phone number, website domain, or name and city.
+
+Website checks live in `website_checks`, one row per workspace and domain, so a site is analysed once and
+the result reused for a week by discovery results and leads alike. A worker claims pending checks with
+`SKIP LOCKED`. `WebsiteAnalyzer` fetches only the home page: http/https on the default ports, every
+redirect hop resolved and refused unless all addresses are public, at most 5 redirects, 2 MB and 10 seconds.
+The page is parsed with jsoup and scored from 100 down; a score below 70 counts as outdated.
+
+Importing creates leads through the lead module's API (source `discovery:<directory>`, owner = the
+importing user), skips companies that became leads meanwhile, and can enqueue them into a campaign.
+
 ## Platform administration
 
 The `platform` module serves the operator console under `/api/v1/platform/**`. Operators are the

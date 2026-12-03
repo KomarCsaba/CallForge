@@ -113,3 +113,17 @@ export type SaveEmailTemplate = S["SaveTemplate"];
 export type EmailCompose = S["Compose"];
 export type EmailMessage = S["MessageView"];
 export type MailProviderType = EmailStatus["account"] extends infer A ? A extends { provider: infer P } ? P : never : never;
+export type DiscoveryStatus = S["DiscoveryStatus"];
+export type DiscoverySearchRequest = S["SearchRequest"];
+export type DiscoverySearch = S["SearchView"];
+export type DiscoverySearchSummary = S["SearchSummary"];
+export type DiscoveryResult = S["ResultView"];
+export type DiscoverySegment = DiscoveryResult["segment"];
+export type WebsiteCheck = S["WebsiteCheckView"];
+export type DiscoveryImportResult = S["ImportResult"];
+/** The analysis stored with a website check (see WebsiteAnalyzer.Result on the server). */
+export interface WebsiteAnalysis {
+  reachable: boolean; finalUrl?: string; httpStatus?: number; https: boolean; httpsRedirect?: boolean; responseMs?: number;
+  pageBytes?: number; title?: string; description?: string; generator?: string; copyrightYear?: number; jqueryVersion?: string;
+  certificateExpiresAt?: string; score: number; issues: { code: string; severity: "HIGH" | "MEDIUM" | "LOW" }[];
+}

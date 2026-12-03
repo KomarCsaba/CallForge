@@ -18,7 +18,7 @@ test("public pages are accessible", async ({ page }) => {
 
 test("app pages are accessible", async ({ page }) => {
   await signUp(page);
-  for (const path of ["/en/dashboard", "/en/leads", "/en/campaigns", "/en/pipeline", "/en/proposals", "/en/scripts", "/en/notifications", "/en/automations", "/en/admin", "/en/call", "/en/tasks", "/en/settings"]) {
+  for (const path of ["/en/dashboard", "/en/leads", "/en/campaigns", "/en/pipeline", "/en/proposals", "/en/scripts", "/en/notifications", "/en/automations", "/en/discovery", "/en/admin", "/en/call", "/en/tasks", "/en/settings"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     await page.waitForLoadState("networkidle");

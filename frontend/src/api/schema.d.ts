@@ -676,6 +676,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leads/{leadId}/website-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["leadWebsite"];
+        put?: never;
+        post: operations["checkLeadWebsite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads/{leadId}/emails": {
         parameters: {
             query?: never;
@@ -814,6 +830,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["connect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/discovery/searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["history"];
+        put?: never;
+        post: operations["search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/discovery/searches/{id}/website-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/discovery/searches/{id}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["importResults"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1612,6 +1676,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["callback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/discovery/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/discovery/searches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2489,6 +2585,20 @@ export interface components {
             valid: boolean;
             suppressed: boolean;
         };
+        WebsiteCheckView: {
+            domain: string;
+            url: string;
+            status: string;
+            /** Format: int32 */
+            score?: number;
+            result?: unknown;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: date-time */
+            checkedAt?: string;
+            /** @enum {string} */
+            segment: "NONE" | "UNCHECKED" | "PENDING" | "UNREACHABLE" | "OUTDATED" | "OK";
+        };
         Compose: {
             /** Format: email */
             to?: string;
@@ -2572,6 +2682,64 @@ export interface components {
         };
         ConnectResponse: {
             url: string;
+        };
+        SearchRequest: {
+            source?: string;
+            keywords?: string;
+            industry?: string;
+            city?: string;
+            country?: string;
+            /** Format: int32 */
+            limit?: number;
+        };
+        ResultView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            category?: string;
+            address?: string;
+            city?: string;
+            country?: string;
+            phone?: string;
+            website?: string;
+            /** Format: uuid */
+            existingLeadId?: string;
+            /** Format: uuid */
+            importedLeadId?: string;
+            /** @enum {string} */
+            segment: "NONE" | "UNCHECKED" | "PENDING" | "UNREACHABLE" | "OUTDATED" | "OK";
+            websiteCheck?: components["schemas"]["WebsiteCheckView"];
+        };
+        SearchSummary: {
+            /** Format: uuid */
+            id: string;
+            source: string;
+            criteria: unknown;
+            /** Format: int32 */
+            resultCount: number;
+            /** Format: uuid */
+            userId: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SearchView: {
+            search: components["schemas"]["SearchSummary"];
+            results: components["schemas"]["ResultView"][];
+        };
+        ResultSelection: {
+            resultIds: string[];
+        };
+        ImportRequest: {
+            resultIds: string[];
+            /** Format: uuid */
+            campaignId?: string;
+        };
+        ImportResult: {
+            /** Format: int32 */
+            imported: number;
+            /** Format: int32 */
+            skipped: number;
+            leadIds: string[];
         };
         CreateDeal: {
             /** Format: uuid */
@@ -3066,6 +3234,18 @@ export interface components {
                 [key: string]: boolean;
             };
             account?: components["schemas"]["AccountView"];
+        };
+        DiscoveryStatus: {
+            enabled: boolean;
+            sources: components["schemas"]["SourceView"][];
+            /** Format: int32 */
+            dailyQuota: number;
+            /** Format: int32 */
+            usedToday: number;
+        };
+        SourceView: {
+            id: string;
+            configured: boolean;
         };
         DealDetails: {
             deal: components["schemas"]["DealView"];
@@ -4787,6 +4967,56 @@ export interface operations {
             };
         };
     };
+    leadWebsite: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                leadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebsiteCheckView"];
+                };
+            };
+        };
+    };
+    checkLeadWebsite: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                leadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebsiteCheckView"];
+                };
+            };
+        };
+    };
     forLead: {
         parameters: {
             query?: never;
@@ -5086,6 +5316,116 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ConnectResponse"];
+                };
+            };
+        };
+    };
+    history: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SearchSummary"][];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SearchView"];
+                };
+            };
+        };
+    };
+    check: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultSelection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: number;
+                    };
+                };
+            };
+        };
+    };
+    importResults: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ImportResult"];
                 };
             };
         };
@@ -6459,6 +6799,54 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    status_3: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DiscoveryStatus"];
+                };
+            };
+        };
+    };
+    get_6: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SearchView"];
+                };
             };
         };
     };

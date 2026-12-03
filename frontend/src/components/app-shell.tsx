@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckSquare, FileSignature, Flame, KanbanSquare, LayoutDashboard, LogOut, Megaphone, Phone, ScrollText, Settings, ShieldCheck, Users, Workflow } from "lucide-react";
+import { CheckSquare, FileSignature, Flame, KanbanSquare, LayoutDashboard, LogOut, Megaphone, Phone, ScrollText, Settings, ShieldCheck, Telescope, Users, Workflow } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { toast } from "sonner";
@@ -22,12 +22,13 @@ import { useWorkspaceStore } from "@/stores/workspace";
 const MOBILE_TABS = ["dashboard", "call", "leads", "pipeline", "tasks"];
 
 /** Nav entries that a platform feature flag can switch off. */
-const FEATURE_OF: Record<string, string> = { proposals: "PROPOSALS", automations: "AUTOMATIONS" };
+const FEATURE_OF: Record<string, string> = { proposals: "PROPOSALS", automations: "AUTOMATIONS", discovery: "LEAD_DISCOVERY" };
 
 const NAV = [
   { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
   { href: "/call", key: "call", icon: Phone },
   { href: "/leads", key: "leads", icon: Users },
+  { href: "/discovery", key: "discovery", icon: Telescope },
   { href: "/pipeline", key: "pipeline", icon: KanbanSquare },
   { href: "/proposals", key: "proposals", icon: FileSignature },
   { href: "/campaigns", key: "campaigns", icon: Megaphone },
