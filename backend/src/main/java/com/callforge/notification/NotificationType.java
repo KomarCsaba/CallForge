@@ -9,5 +9,6 @@ public enum NotificationType {
     PROPOSAL_ACCEPTED,
     PROPOSAL_REJECTED,
     MEMBER_ADDED,
-    AUTOMATION
+    AUTOMATION,
+    EMAIL_REPLY
 }

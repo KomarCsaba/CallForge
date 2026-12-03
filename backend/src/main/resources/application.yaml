@@ -71,6 +71,19 @@ callforge:
   secure-cookies: ${CALLFORGE_SECURE_COOKIES:false}
   calling:
     lock-duration: 20m
+  email:
+    # Users connect their own mailbox. Create OAuth clients at Google Cloud / Microsoft Entra with the
+    # redirect URI <public-base-url>/api/v1/email/oauth/callback. Without credentials a provider is not offered.
+    google:
+      client-id: ${CALLFORGE_GOOGLE_CLIENT_ID:}
+      client-secret: ${CALLFORGE_GOOGLE_CLIENT_SECRET:}
+    microsoft:
+      client-id: ${CALLFORGE_MICROSOFT_CLIENT_ID:}
+      client-secret: ${CALLFORGE_MICROSOFT_CLIENT_SECRET:}
+    # Development only: a fake mailbox that keeps "sent" messages in the database.
+    dev-outbox: ${CALLFORGE_EMAIL_DEV_OUTBOX:false}
+    send-interval: 20s
+    sync-interval: 5m
   platform:
     # Comma-separated e-mail addresses of the accounts that may use the operator console.
     operator-emails: ${CALLFORGE_PLATFORM_OPERATORS:}

@@ -595,7 +595,11 @@
       "automation_updated": "Automatizálási szabály módosítva",
       "automation_deleted": "Automatizálási szabály törölve",
       "automation_enabled": "Automatizálási szabály bekapcsolva",
-      "automation_disabled": "Automatizálási szabály kikapcsolva"
+      "automation_disabled": "Automatizálási szabály kikapcsolva",
+      "email_connected": "Postafiók csatlakoztatva",
+      "email_disconnected": "Postafiók leválasztva",
+      "email_sent": "E-mail elküldve",
+      "email_scheduled": "E-mail időzítve"
     }
   },
   "notifications": {
@@ -617,7 +621,8 @@
       "PROPOSAL_ACCEPTED": "Elfogadták az ajánlatot: {number} – {title}",
       "PROPOSAL_REJECTED": "Elutasították az ajánlatot: {number} – {title}",
       "MEMBER_ADDED": "{by} hozzáadott a(z) {workspace} munkaterülethez ({role})",
-      "AUTOMATION": "{rule}: {message}"
+      "AUTOMATION": "{rule}: {message}",
+      "EMAIL_REPLY": "A(z) {company} válaszolt az e-mailedre ({from})"
     }
   },
   "automations": {
@@ -888,6 +893,64 @@
       "platform_feature_changed": "Munkaterület funkciója módosítva",
       "platform_feature_default_changed": "Funkció alapértelmezése módosítva",
       "platform_ticket_updated": "Bejelentés frissítve"
+    }
+  },
+  "email": {
+    "title": "E-mail",
+    "intro": "Csatlakoztasd a saját postafiókodat, és írj a leadeknek az adatlapjukról. A levelek a te címedről mennek, a válaszokat a rendszer felismeri, az időzített utánkövetések pedig maguktól leállnak, ha a lead válaszol vagy tiltólistára kerül.",
+    "connectWith": "{provider} csatlakoztatása",
+    "disconnect": "Leválasztás",
+    "connected": "Postafiók csatlakoztatva",
+    "connectResult": {
+      "denied": "A csatlakoztatás megszakadt.",
+      "expired": "A csatlakoztatás időtúllépés miatt megszakadt. Próbáld újra.",
+      "failed": "A postafiókot nem sikerült csatlakoztatni."
+    },
+    "needsReconnect": "Újracsatlakoztatás szükséges",
+    "notConfigured": "Ezen a szerveren még nincs beállítva levelezőszolgáltató (Gmail vagy Outlook OAuth adatok).",
+    "providers": {
+      "GMAIL": "Gmail",
+      "OUTLOOK": "Outlook",
+      "DEV": "Fejlesztői postafiók"
+    },
+    "templates": "Sablonok",
+    "newTemplate": "Új sablon",
+    "noTemplates": "Még nincs sablon.",
+    "templateName": "Sablon neve",
+    "subject": "Tárgy",
+    "body": "Üzenet",
+    "variablesHint": "Helyőrzők: '{{firstName}}', '{{contactName}}', '{{company}}', '{{senderName}}'.",
+    "forLead": "E-mailek",
+    "write": "Írás",
+    "none": "Még nincs e-mail.",
+    "inbound": "Beérkezett",
+    "outbound": "Elküldött",
+    "writeTo": "E-mail: {company}",
+    "connectFirst": "Előbb csatlakoztasd a postafiókodat.",
+    "openSettings": "Beállítások megnyitása",
+    "template": "Sablon",
+    "to": "Címzett",
+    "scheduleLater": "Küldés később (utánkövetés)",
+    "sendAt": "Küldés időpontja",
+    "stopOnReply": "Ne menjen el, ha a lead előtte válaszol",
+    "send": "Küldés",
+    "schedule": "Időzítés",
+    "sentToast": "E-mail elküldve",
+    "scheduledToast": "E-mail időzítve",
+    "cancelScheduled": "Visszavonás",
+    "status": {
+      "SCHEDULED": "Időzítve",
+      "SENDING": "Küldés alatt",
+      "SENT": "Elküldve",
+      "FAILED": "Sikertelen",
+      "CANCELLED": "Visszavonva",
+      "RECEIVED": "Válasz"
+    },
+    "cancelReason": {
+      "REPLIED": "Nem ment el: a lead válaszolt.",
+      "DO_NOT_CONTACT": "Nem ment el: a lead tiltólistán van.",
+      "BY_USER": "Visszavonva.",
+      "DISCONNECTED": "Nem ment el: a postafiókot leválasztották."
     }
   }
 }

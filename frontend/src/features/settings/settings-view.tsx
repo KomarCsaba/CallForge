@@ -13,13 +13,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/misc";
 import { PipelineSettingsCard } from "@/features/pipeline/pipeline-settings";
+import { EmailSettingsCard } from "@/features/email/email-settings";
 import { BrandingCard } from "@/features/proposals/branding-card";
 import { AuditLogCard, SecurityCard } from "./security-settings";
-import { useCan, useCurrentWorkspace, useMe, useMembers, useOutcomes } from "@/features/shared/hooks";
+import { useCan, useCurrentWorkspace, useFeatures, useMe, useMembers, useOutcomes } from "@/features/shared/hooks";
 
 export function SettingsView() {
   const t = useTranslations("settings");
   const can = useCan();
+  const hasFeature = useFeatures();
   return (
     <div className="max-w-4xl space-y-5">
       <PageHeader title={t("title")} />
@@ -29,6 +31,7 @@ export function SettingsView() {
       {can.manageCampaigns ? <OutcomesCard /> : null}
       {can.manageWorkspace ? <PipelineSettingsCard /> : null}
       {can.manageWorkspace ? <BrandingCard /> : null}
+      {hasFeature("EMAIL") ? <EmailSettingsCard /> : null}
       <SecurityCard />
       {can.manageWorkspace ? <AuditLogCard /> : null}
     </div>

@@ -595,7 +595,11 @@
       "automation_updated": "Automation rule changed",
       "automation_deleted": "Automation rule deleted",
       "automation_enabled": "Automation rule switched on",
-      "automation_disabled": "Automation rule switched off"
+      "automation_disabled": "Automation rule switched off",
+      "email_connected": "Mailbox connected",
+      "email_disconnected": "Mailbox disconnected",
+      "email_sent": "E-mail sent",
+      "email_scheduled": "E-mail scheduled"
     }
   },
   "notifications": {
@@ -617,7 +621,8 @@
       "PROPOSAL_ACCEPTED": "Proposal accepted: {number} – {title}",
       "PROPOSAL_REJECTED": "Proposal declined: {number} – {title}",
       "MEMBER_ADDED": "{by} added you to {workspace} ({role})",
-      "AUTOMATION": "{rule}: {message}"
+      "AUTOMATION": "{rule}: {message}",
+      "EMAIL_REPLY": "{company} replied to your e-mail ({from})"
     }
   },
   "automations": {
@@ -888,6 +893,64 @@
       "platform_feature_changed": "Workspace feature changed",
       "platform_feature_default_changed": "Feature default changed",
       "platform_ticket_updated": "Ticket updated"
+    }
+  },
+  "email": {
+    "title": "E-mail",
+    "intro": "Connect your own mailbox to write to leads from their card. Messages go out from your address, replies are detected, and scheduled follow-ups stop on their own when the lead answers or is marked do-not-contact.",
+    "connectWith": "Connect {provider}",
+    "disconnect": "Disconnect",
+    "connected": "Mailbox connected",
+    "connectResult": {
+      "denied": "The connection was cancelled.",
+      "expired": "The connection timed out. Try again.",
+      "failed": "The mailbox could not be connected."
+    },
+    "needsReconnect": "Reconnect needed",
+    "notConfigured": "No mail provider is configured on this server yet (Gmail or Outlook OAuth credentials).",
+    "providers": {
+      "GMAIL": "Gmail",
+      "OUTLOOK": "Outlook",
+      "DEV": "Development outbox"
+    },
+    "templates": "Templates",
+    "newTemplate": "New template",
+    "noTemplates": "No templates yet.",
+    "templateName": "Template name",
+    "subject": "Subject",
+    "body": "Message",
+    "variablesHint": "Placeholders: '{{firstName}}', '{{contactName}}', '{{company}}', '{{senderName}}'.",
+    "forLead": "E-mails",
+    "write": "Write",
+    "none": "No e-mails yet.",
+    "inbound": "Received",
+    "outbound": "Sent",
+    "writeTo": "E-mail to {company}",
+    "connectFirst": "Connect your mailbox first.",
+    "openSettings": "Open settings",
+    "template": "Template",
+    "to": "To",
+    "scheduleLater": "Send later (follow-up)",
+    "sendAt": "Send at",
+    "stopOnReply": "Do not send if the lead replies before",
+    "send": "Send",
+    "schedule": "Schedule",
+    "sentToast": "E-mail sent",
+    "scheduledToast": "E-mail scheduled",
+    "cancelScheduled": "Cancel",
+    "status": {
+      "SCHEDULED": "Scheduled",
+      "SENDING": "Sending",
+      "SENT": "Sent",
+      "FAILED": "Failed",
+      "CANCELLED": "Cancelled",
+      "RECEIVED": "Reply"
+    },
+    "cancelReason": {
+      "REPLIED": "Not sent: the lead replied.",
+      "DO_NOT_CONTACT": "Not sent: the lead is marked do-not-contact.",
+      "BY_USER": "Cancelled.",
+      "DISCONNECTED": "Not sent: the mailbox was disconnected."
     }
   }
 }

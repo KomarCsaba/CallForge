@@ -15,9 +15,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/misc";
 import { outcomeLabel } from "@/features/calling/outcome-label";
-import { useCan, useCurrentWorkspace, useMembers, useOutcomes } from "@/features/shared/hooks";
+import { useCan, useCurrentWorkspace, useFeatures, useMembers, useOutcomes } from "@/features/shared/hooks";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime, formatDuration, toDateTimeLocal } from "@/lib/utils";
+import { LeadEmailsCard } from "@/features/email/lead-emails-card";
 import { LeadDealsCard } from "@/features/pipeline/lead-deals-card";
 import { LeadProposalsCard } from "@/features/proposals/lead-proposals-card";
 import { StatusBadge } from "./status-badge";
@@ -65,6 +66,7 @@ export function LeadDetail({ id }: { id: string }) {
   const queryClient = useQueryClient();
   const workspace = useCurrentWorkspace();
   const can = useCan();
+  const hasFeature = useFeatures();
   const { data: members = [] } = useMembers();
   const { data: outcomes = [] } = useOutcomes();
 
@@ -186,7 +188,8 @@ export function LeadDetail({ id }: { id: string }) {
           <PhonesCard lead={l} readOnly={readOnly} />
           <ContactsCard lead={l} readOnly={readOnly} />
           <LeadDealsCard leadId={l.id} leadName={l.company.name} readOnly={readOnly} />
-          <LeadProposalsCard leadId={l.id} leadName={l.company.name} readOnly={readOnly} />
+          {hasFeature("PROPOSALS") ? <LeadProposalsCard leadId={l.id} leadName={l.company.name} readOnly={readOnly} /> : null}
+          {hasFeature("EMAIL") ? <LeadEmailsCard lead={l} readOnly={readOnly} /> : null}
           <TasksCard leadId={l.id} tasks={tasks.data ?? []} readOnly={readOnly} />
         </div>
       </div>

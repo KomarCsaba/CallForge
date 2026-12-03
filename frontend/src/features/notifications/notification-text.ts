@@ -26,6 +26,7 @@ export function useNotificationText() {
         return t("MEMBER_ADDED", { by: String(p.by ?? ""), workspace: String(p.workspace ?? ""),
           role: tRole.has(role) ? tRole(role as "OWNER") : role });
       }
+      case "EMAIL_REPLY": return t("EMAIL_REPLY", { company: String(p.company ?? ""), from: String(p.from ?? "") });
       case "AUTOMATION": return t("AUTOMATION", { rule: String(p.rule ?? ""), message: String(p.message ?? "") });
       default: return n.type;
     }

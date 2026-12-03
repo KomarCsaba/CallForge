@@ -42,5 +42,10 @@ Please do not open a public issue. Report vulnerabilities privately through GitH
   account deletes all of its sessions and refuses further sign-ins, after the password check so that the
   response does not reveal whether an account exists.
 
+* Mailbox OAuth tokens are encrypted at rest with the same AES-256-GCM key as TOTP secrets. The OAuth `state`
+  is a random value bound to the user's session and expires after ten minutes. Outgoing headers are stripped of
+  line breaks (no header injection). A message is claimed before it is handed to the provider, so it is never
+  sent twice, even with several backend instances.
+
 ## Planned
 Signed outgoing webhooks, WebAuthn/passkeys, and enforcing 2FA per workspace.

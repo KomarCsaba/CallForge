@@ -164,6 +164,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/email/templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateTemplate"];
+        post?: never;
+        delete: operations["deleteTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/deals/{id}": {
         parameters: {
             query?: never;
@@ -660,6 +676,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leads/{leadId}/emails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["forLead"];
+        put?: never;
+        post: operations["compose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads/{id}/phones": {
         parameters: {
             query?: never;
@@ -734,6 +766,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/emails/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["templates"];
+        put?: never;
+        post: operations["createTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email/connect/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["connect"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1467,7 +1547,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["forLead"];
+        get: operations["forLead_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1483,7 +1563,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["forLead_1"];
+        get: operations["forLead_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1500,6 +1580,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["leadCalls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email/oauth/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["callback"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1615,6 +1727,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["disconnect"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1910,6 +2038,20 @@ export interface components {
             jobTitle?: string;
             email?: string;
             decisionMaker: boolean;
+        };
+        SaveTemplate: {
+            name: string;
+            subject: string;
+            body: string;
+        };
+        TemplateView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            subject: string;
+            body: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         SaveDeal: {
             title: string;
@@ -2347,6 +2489,39 @@ export interface components {
             valid: boolean;
             suppressed: boolean;
         };
+        Compose: {
+            /** Format: email */
+            to?: string;
+            subject: string;
+            body: string;
+            /** Format: date-time */
+            sendAt?: string;
+            stopOnReply?: boolean;
+        };
+        MessageView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            leadId: string;
+            /** @enum {string} */
+            direction: "OUTBOUND" | "INBOUND";
+            fromAddress?: string;
+            toAddress: string;
+            subject: string;
+            body: string;
+            /** @enum {string} */
+            status: "SCHEDULED" | "SENDING" | "SENT" | "FAILED" | "CANCELLED" | "RECEIVED";
+            /** Format: date-time */
+            scheduledAt?: string;
+            /** Format: date-time */
+            sentAt?: string;
+            stopOnReply: boolean;
+            error?: string;
+            cancelReason?: string;
+            senderName?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         AddPhone: {
             value: string;
             label?: string;
@@ -2394,6 +2569,9 @@ export interface components {
         BulkResult: {
             /** Format: int32 */
             updated: number;
+        };
+        ConnectResponse: {
+            url: string;
         };
         CreateDeal: {
             /** Format: uuid */
@@ -2792,7 +2970,7 @@ export interface components {
             /** Format: uuid */
             workspaceId: string;
             /** @enum {string} */
-            type: "TASK_ASSIGNED" | "TASK_DUE" | "LEADS_ASSIGNED" | "PROPOSAL_VIEWED" | "PROPOSAL_ACCEPTED" | "PROPOSAL_REJECTED" | "MEMBER_ADDED" | "AUTOMATION";
+            type: "TASK_ASSIGNED" | "TASK_DUE" | "LEADS_ASSIGNED" | "PROPOSAL_VIEWED" | "PROPOSAL_ACCEPTED" | "PROPOSAL_REJECTED" | "MEMBER_ADDED" | "AUTOMATION" | "EMAIL_REPLY";
             params: {
                 [key: string]: unknown;
             };
@@ -2873,6 +3051,21 @@ export interface components {
             page: number;
             /** Format: int32 */
             size: number;
+        };
+        AccountView: {
+            /** @enum {string} */
+            provider: "GMAIL" | "OUTLOOK" | "DEV";
+            address: string;
+            status: string;
+            lastError?: string;
+            /** Format: date-time */
+            lastSyncedAt?: string;
+        };
+        EmailStatus: {
+            providers: {
+                [key: string]: boolean;
+            };
+            account?: components["schemas"]["AccountView"];
         };
         DealDetails: {
             deal: components["schemas"]["DealView"];
@@ -3412,6 +3605,58 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["ContactView"];
                 };
+            };
+        };
+    };
+    updateTemplate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTemplate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TemplateView"];
+                };
+            };
+        };
+    };
+    deleteTemplate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -4542,6 +4787,60 @@ export interface operations {
             };
         };
     };
+    forLead: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                leadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MessageView"][];
+                };
+            };
+        };
+    };
+    compose: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                leadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Compose"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MessageView"];
+                };
+            };
+        };
+    };
     addPhone: {
         parameters: {
             query?: never;
@@ -4689,6 +4988,104 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["BulkResult"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    templates: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TemplateView"][];
+                };
+            };
+        };
+    };
+    createTemplate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTemplate"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TemplateView"];
+                };
+            };
+        };
+    };
+    connect: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                provider: "GMAIL" | "OUTLOOK" | "DEV";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConnectResponse"];
                 };
             };
         };
@@ -5945,7 +6342,7 @@ export interface operations {
             };
         };
     };
-    forLead: {
+    forLead_1: {
         parameters: {
             query?: never;
             header: {
@@ -5970,7 +6367,7 @@ export interface operations {
             };
         };
     };
-    forLead_1: {
+    forLead_2: {
         parameters: {
             query?: never;
             header: {
@@ -6017,6 +6414,51 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["CallView"][];
                 };
+            };
+        };
+    };
+    status_2: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EmailStatus"];
+                };
+            };
+        };
+    };
+    callback: {
+        parameters: {
+            query?: {
+                code?: string | null;
+                state?: string | null;
+                error?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -6195,6 +6637,27 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["Dashboard"];
                 };
+            };
+        };
+    };
+    disconnect: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

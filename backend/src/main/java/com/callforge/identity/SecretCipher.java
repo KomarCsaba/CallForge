@@ -21,7 +21,7 @@ import java.util.Base64;
  * alone therefore does not reveal second factors.
  */
 @Component
-class SecretCipher {
+public class SecretCipher {
 
     private static final Logger log = LoggerFactory.getLogger(SecretCipher.class);
     private static final String PREFIX = "v1:";
@@ -41,7 +41,7 @@ class SecretCipher {
         }
     }
 
-    String encrypt(String plain) {
+    public String encrypt(String plain) {
         try {
             byte[] iv = new byte[12];
             RANDOM.nextBytes(iv);
@@ -54,7 +54,7 @@ class SecretCipher {
         }
     }
 
-    String decrypt(String stored) {
+    public String decrypt(String stored) {
         if (!stored.startsWith(PREFIX)) throw new IllegalStateException("Unknown secret format");
         try {
             byte[] all = Base64.getDecoder().decode(stored.substring(PREFIX.length()));

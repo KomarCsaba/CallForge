@@ -99,6 +99,21 @@ so permissions and validation apply as for a person. A failure rolls the whole r
 retried with exponential backoff (`retry-base` · 2ⁿ) up to `max-attempts`, then marked `FAILED`;
 failed runs can be retried by hand from the run history.
 
+## E-mail
+
+`MailProvider` has three implementations: Gmail (Gmail API), Outlook (Microsoft Graph) and a development
+outbox. A provider counts as available only when its OAuth client is configured. Users connect their own
+mailbox (authorization-code flow; the callback at `/api/v1/email/oauth/callback` checks a session-bound
+`state`); access and refresh tokens are stored encrypted and refreshed shortly before they expire.
+
+Composing stores an `email_messages` row (`SCHEDULED`). Immediate messages are dispatched in the request;
+a scheduled job sends the due ones. Dispatch claims the row (`SCHEDULED → SENDING`, `SKIP LOCKED`), then
+checks do-not-contact and, for `stop_on_reply` follow-ups, whether the lead replied since the message was
+written; either cancels it with a reason. Follow-ups to the same lead are sent in the existing thread.
+Every five minutes the threads of the last 30 days are read for replies; a new reply is stored as an
+`INBOUND` message (unique per provider message id), cancels the lead's pending follow-ups and notifies
+the sender.
+
 ## Platform administration
 
 The `platform` module serves the operator console under `/api/v1/platform/**`. Operators are the

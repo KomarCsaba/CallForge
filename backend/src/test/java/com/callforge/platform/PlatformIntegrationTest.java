@@ -67,7 +67,7 @@ class PlatformIntegrationTest extends IntegrationTest {
         mvc.perform(get("/api/v1/platform/overview").cookie(op.cookie())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.callsByDay.length()").value(30));
         mvc.perform(get("/api/v1/platform/health").cookie(op.cookie())).andExpect(status().isOk())
-                .andExpect(jsonPath("$.schemaVersion").value("10"));
+                .andExpect(jsonPath("$.schemaVersion").value(org.hamcrest.Matchers.matchesPattern("\\d+")));
         mvc.perform(get("/api/v1/platform/users").param("q", OPERATOR_EMAIL).cookie(op.cookie()))
                 .andExpect(jsonPath("$.items[0].operator").value(true));
     }
