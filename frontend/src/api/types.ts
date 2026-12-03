@@ -42,6 +42,17 @@ export type DealDetails = S["DealDetails"];
 export type SaveDeal = S["SaveDeal"];
 export type CreateDeal = S["CreateDeal"];
 export type SavePipeline = S["SavePipeline"];
+export type ScriptSummary = S["ScriptSummary"];
+export type ScriptDetails = S["ScriptDetails"];
+export type ScriptContent = S["ScriptContent"];
+export type ScriptStep = S["Step"];
+export type ScriptResponse = S["Response"];
+export type ScriptVersionView = S["ScriptVersionView"];
+export type CallScript = S["CallScript"];
+export type VersionStats = S["VersionStats"];
+export type SaveScript = S["SaveScript"];
+export type ObjectionView = S["ObjectionView"];
+export type SaveObjection = S["SaveObjection"];
 
 export const LEAD_STATUSES: LeadStatus[] = [
   "NEW", "ATTEMPTED", "CONTACTED", "INTERESTED", "PROPOSAL_REQUESTED", "WON", "LOST", "DISQUALIFIED",

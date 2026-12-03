@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/v1/scripts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put: operations["update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pipelines/{id}": {
         parameters: {
             query?: never;
@@ -15,6 +31,22 @@ export interface paths {
         put: operations["updatePipeline"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/objections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateObjection"];
+        post?: never;
+        delete: operations["deleteObjection"];
         options?: never;
         head?: never;
         patch?: never;
@@ -59,8 +91,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
-        put: operations["update"];
+        get: operations["get_1"];
+        put: operations["update_1"];
         post?: never;
         delete: operations["delete"];
         options?: never;
@@ -75,8 +107,24 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_1"];
-        put: operations["update_1"];
+        get: operations["get_2"];
+        put: operations["update_2"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaigns/{campaignId}/script": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["forCampaign"];
+        put: operations["assign"];
         post?: never;
         delete?: never;
         options?: never;
@@ -164,6 +212,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scripts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scripts/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pipelines": {
         parameters: {
             query?: never;
@@ -180,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/objections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["objections"];
+        put?: never;
+        post: operations["createObjection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads": {
         parameters: {
             query?: never;
@@ -187,9 +283,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["list_1"];
         put?: never;
-        post: operations["create_1"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -285,7 +381,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_2"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -299,9 +395,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -529,7 +625,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_2"];
+        patch: operations["update_3"];
         trace?: never;
     };
     "/api/v1/me": {
@@ -555,13 +651,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_2"];
+        get: operations["get_3"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_3"];
+        patch: operations["update_4"];
         trace?: never;
     };
     "/api/v1/deals/{id}/stage": {
@@ -588,6 +684,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["upcoming"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scripts/{id}/versions/{versionNo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["version"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scripts/{id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["stats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -760,6 +888,56 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Response: {
+            label: string;
+            nextStepId?: string;
+        };
+        SaveScript: {
+            name: string;
+            description?: string;
+            content: components["schemas"]["ScriptContent"];
+            changeNote?: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        ScriptContent: {
+            startStepId: string;
+            steps: components["schemas"]["Step"][];
+        };
+        Step: {
+            id: string;
+            title: string;
+            body: string;
+            responses: components["schemas"]["Response"][];
+        };
+        ScriptDetails: {
+            script: components["schemas"]["ScriptSummary"];
+            content: components["schemas"]["ScriptContent"];
+            versions: components["schemas"]["VersionSummary"][];
+            /** Format: int64 */
+            version: number;
+        };
+        ScriptSummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description?: string;
+            /** Format: int32 */
+            currentVersion: number;
+            archived: boolean;
+            campaignIds: string[];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        VersionSummary: {
+            /** Format: int32 */
+            versionNo: number;
+            changeNote?: string;
+            /** Format: uuid */
+            createdBy?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         SavePipeline: {
             name: string;
             stages: components["schemas"]["SaveStage"][];
@@ -788,6 +966,22 @@ export interface components {
             kind: "OPEN" | "WON" | "LOST";
             /** Format: int32 */
             probability: number;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        SaveObjection: {
+            objection: string;
+            response: string;
+            category?: string;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
+        ObjectionView: {
+            /** Format: uuid */
+            id: string;
+            objection: string;
+            response: string;
+            category?: string;
             /** Format: int32 */
             sortOrder: number;
         };
@@ -908,6 +1102,10 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        AssignRequest: {
+            /** Format: uuid */
+            scriptId?: string;
+        };
         OutcomeDefinition: {
             labelHu: string;
             labelEn: string;
@@ -1024,6 +1222,9 @@ export interface components {
             email: string;
             fullName: string;
             locale: string;
+        };
+        ArchiveRequest: {
+            archived: boolean;
         };
         CreateLead: {
             companyName: string;
@@ -1327,6 +1528,30 @@ export interface components {
             today: components["schemas"]["TaskView"][];
             later: components["schemas"]["TaskView"][];
         };
+        ScriptVersionView: {
+            /** Format: uuid */
+            scriptId: string;
+            /** Format: int32 */
+            versionNo: number;
+            content: components["schemas"]["ScriptContent"];
+            changeNote?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        VersionStats: {
+            /** Format: int32 */
+            versionNo: number;
+            /** Format: int64 */
+            calls: number;
+            /** Format: int64 */
+            contacts: number;
+            /** Format: int64 */
+            positive: number;
+            /** Format: double */
+            contactRate: number;
+            /** Format: double */
+            positiveRate: number;
+        };
         LeadSummary: {
             /** Format: uuid */
             id: string;
@@ -1444,6 +1669,14 @@ export interface components {
             /** Format: int64 */
             talkSeconds: number;
         };
+        CallScript: {
+            /** Format: uuid */
+            scriptId: string;
+            name: string;
+            /** Format: int32 */
+            versionNo: number;
+            content: components["schemas"]["ScriptContent"];
+        };
         Dashboard: {
             today: components["schemas"]["PeriodCounts"];
             week: components["schemas"]["PeriodCounts"];
@@ -1479,6 +1712,60 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScriptDetails"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveScript"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScriptDetails"];
+                };
+            };
+        };
+    };
     updatePipeline: {
         parameters: {
             query?: never;
@@ -1505,6 +1792,58 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["PipelineView"];
                 };
+            };
+        };
+    };
+    updateObjection: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveObjection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ObjectionView"];
+                };
+            };
+        };
+    };
+    deleteObjection: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1565,7 +1904,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_1: {
         parameters: {
             query?: never;
             header: {
@@ -1590,7 +1929,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    update_1: {
         parameters: {
             query?: never;
             header: {
@@ -1642,7 +1981,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get_2: {
         parameters: {
             query?: never;
             header: {
@@ -1667,7 +2006,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header: {
@@ -1693,6 +2032,58 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["CampaignView"];
                 };
+            };
+        };
+    };
+    forCampaign: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                campaignId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CallScript"];
+                };
+            };
+        };
+    };
+    assign: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                campaignId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1876,6 +2267,85 @@ export interface operations {
             };
         };
     };
+    list: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScriptSummary"][];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveScript"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScriptDetails"];
+                };
+            };
+        };
+    };
+    archive: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScriptSummary"];
+                };
+            };
+        };
+    };
     pipelines: {
         parameters: {
             query?: never;
@@ -1926,7 +2396,57 @@ export interface operations {
             };
         };
     };
-    list: {
+    objections: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ObjectionView"][];
+                };
+            };
+        };
+    };
+    createObjection: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveObjection"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ObjectionView"];
+                };
+            };
+        };
+    };
+    list_1: {
         parameters: {
             query?: {
                 q?: string;
@@ -1959,7 +2479,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_2: {
         parameters: {
             query?: never;
             header: {
@@ -2137,7 +2657,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query?: never;
             header: {
@@ -2164,7 +2684,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: never;
             header: {
@@ -2187,7 +2707,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header: {
@@ -2601,7 +3121,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_3: {
         parameters: {
             query?: never;
             header: {
@@ -2674,7 +3194,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_3: {
         parameters: {
             query?: never;
             header: {
@@ -2699,7 +3219,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header: {
@@ -2778,6 +3298,57 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UpcomingTasks"];
+                };
+            };
+        };
+    };
+    version: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+                versionNo: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScriptVersionView"];
+                };
+            };
+        };
+    };
+    stats: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Workspace the request acts in */
+                "X-Workspace-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VersionStats"][];
                 };
             };
         };

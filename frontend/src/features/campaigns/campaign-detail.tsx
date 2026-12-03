@@ -17,6 +17,7 @@ import { Link } from "@/i18n/navigation";
 import { cn, formatDuration, formatNumber, formatPercent } from "@/lib/utils";
 import { CampaignFormDialog } from "./campaign-form-dialog";
 import { CAMPAIGN_TONE } from "./campaign-list";
+import { ScriptAssignment } from "./script-assignment";
 
 export function CampaignDetail({ id }: { id: string }) {
   const t = useTranslations("campaigns");
@@ -93,6 +94,8 @@ export function CampaignDetail({ id }: { id: string }) {
             ))}
         </CardContent>
       </Card>
+
+      <ScriptAssignment campaignId={id} readOnly={!can.manageCampaigns} />
 
       {analytics.data ? <AnalyticsSection a={analytics.data} campaign={c} /> : <Skeleton className="h-64" />}
 

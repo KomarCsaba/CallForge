@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { EmptyState, Kbd, PageHeader, Skeleton } from "@/components/ui/misc";
-import { useCampaigns, useCan, useCurrentWorkspace, useOutcomes } from "@/features/shared/hooks";
+import { CallScriptPanel } from "@/features/scripts/call-script-panel";
+import { useCampaigns, useCan, useCurrentWorkspace, useMe, useOutcomes } from "@/features/shared/hooks";
 import { Link } from "@/i18n/navigation";
 import { cn, formatDateTime, formatDuration, formatMoney, toDateTimeLocal } from "@/lib/utils";
 import { useCallSessionStore } from "@/stores/call-session";
@@ -203,7 +204,10 @@ function CallCard({ sessionId, item, onDone }: { sessionId: string; item: NextLe
   const locale = useLocale();
   const workspace = useCurrentWorkspace();
   const { data: outcomes = [] } = useOutcomes();
-  const { activeCall, setActiveCall } = useCallSessionStore();
+  const { activeCall, setActiveCall, campaignId } = useCallSessionStore();
+  const { data: me } = useMe();
+  const { data: campaigns } = useCampaigns();
+  const campaign = campaigns?.find((c) => c.id === campaignId);
   const now = useTicker();
   const lead = item.lead;
   const phone = item.dialPhone;
@@ -363,6 +367,13 @@ function CallCard({ sessionId, item, onDone }: { sessionId: string; item: NextLe
             </Field>
           </CardContent>
         </Card>
+
+        {campaignId ? (
+          <CallScriptPanel campaignId={campaignId} leadKey={item.queueItemId} vars={{
+            company: lead.company.name, contact: contact?.fullName, rep: me?.user.fullName,
+            offer: campaign?.offerName, city: lead.company.city, industry: lead.company.industry,
+          }} />
+        ) : null}
 
         <Card>
           <CardHeader><CardTitle>{t("history")}</CardTitle></CardHeader>
