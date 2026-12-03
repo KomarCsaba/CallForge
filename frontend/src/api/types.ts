@@ -53,6 +53,15 @@ export type VersionStats = S["VersionStats"];
 export type SaveScript = S["SaveScript"];
 export type ObjectionView = S["ObjectionView"];
 export type SaveObjection = S["SaveObjection"];
+export type ProposalSummary = S["ProposalSummary"];
+export type ProposalDetails = S["ProposalDetails"];
+export type ProposalStatus = ProposalSummary["status"];
+export type ProposalDraft = S["Draft"];
+export type ProposalItem = S["Item"];
+export type PublicProposal = S["PublicProposal"];
+export type ProposalSnapshot = S["Snapshot"];
+export type BrandingView = S["BrandingView"];
+export const PROPOSAL_STATUSES: ProposalStatus[] = ["DRAFT", "SENT", "VIEWED", "ACCEPTED", "REJECTED"];
 
 export const LEAD_STATUSES: LeadStatus[] = [
   "NEW", "ATTEMPTED", "CONTACTED", "INTERESTED", "PROPOSAL_REQUESTED", "WON", "LOST", "DISQUALIFIED",

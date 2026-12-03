@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CheckSquare, Flame, LayoutDashboard, LogOut, Megaphone, Phone, Settings, Users,
-  KanbanSquare, ScrollText,
+  FileSignature, KanbanSquare, ScrollText,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
@@ -23,6 +23,7 @@ const NAV = [
   { href: "/call", key: "call", icon: Phone },
   { href: "/leads", key: "leads", icon: Users },
   { href: "/pipeline", key: "pipeline", icon: KanbanSquare },
+  { href: "/proposals", key: "proposals", icon: FileSignature },
   { href: "/campaigns", key: "campaigns", icon: Megaphone },
   { href: "/tasks", key: "tasks", icon: CheckSquare },
   { href: "/scripts", key: "scripts", icon: ScrollText },

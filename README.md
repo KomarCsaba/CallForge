@@ -17,6 +17,9 @@ The UI is in Hungarian and English and works on desktop and mobile.
 | **Campaigns** | Offer, goals, retry rules (max attempts, retry delay in business days), assigned reps, status. Queue statistics and analytics: funnel, outcome breakdown and a best-time-to-call heatmap. |
 | **Calling engine** | Concurrent-safe queue (PostgreSQL `SKIP LOCKED`) with automatic lock expiry, resume after reload, skip, callbacks reserved for the rep, and business-day retries. A configurable outcome set with hotkeys. A "do not call" suppression list. A keyboard-first calling screen. |
 | **Follow-ups** | A callback outcome creates a task automatically. The task board shows overdue, today and upcoming tasks, and the lead page shows its tasks. |
+| **Pipeline** | Deals on a drag-and-drop Kanban board with configurable stages and win probabilities. A positive call outcome opens a deal automatically; won and lost deals update the lead status. Weighted pipeline value and 30-day win totals. |
+| **Script library** | Branching call scripts with variables (`{{company}}`, `{{contact}}` …), immutable versions, one script per campaign, shown step by step in the calling screen with an objection-handling list. |
+| **Proposals** | Line items with per-line discount and mixed VAT rates, live totals, numbering per workspace (`CF-2026-0001`). Sending freezes an immutable version and renders a PDF (with your branding). The customer opens a public link, downloads the PDF and accepts or declines a specific version; acceptance closes the linked deal as won. Every view and decision is logged. |
 | **Dashboard** | Calls, contacts and positive outcomes for today, this week and this month compared with the previous period. 30-day chart, progress towards the daily goal, and a team leaderboard. |
 
 ## Quick start (Docker)
@@ -88,7 +91,7 @@ Back up the `postgres-data` volume, for example with a nightly `pg_dump`.
 
 ```
 backend/          Spring Boot 4 · Spring Modulith · JPA + jOOQ · Flyway
-  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,analytics,shared}
+  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,pipeline,script,proposal,analytics,shared}
 frontend/         Next.js 16 · React 19 · Tailwind 4 · TanStack Query/Table · next-intl
   src/app/[locale]/…   routes        src/features/…   feature UI        src/messages/   hu / en
   e2e/            Playwright + axe
@@ -105,8 +108,7 @@ for KPI definitions.
 
 The specification defines more modules than this first iteration covers. Not built yet:
 
-* **Pipeline** (Kanban by lead status, deal values), **proposals** (templates, PDF, tracking) and **email** (templates, sending, sequences).
-* **Script library**, with scripts and objection handling shown in the calling screen.
+* **Email** (templates, sending, sequences), including emailing proposals directly.
 * **Lead discovery** (public business directories) and enrichment.
 * **Cloud calling** (VoIP provider, recording, transcription). The data model already has `CallMode.CLOUD`.
 * **AI assistant** (call summaries, next-step suggestions) and **automation rules**.

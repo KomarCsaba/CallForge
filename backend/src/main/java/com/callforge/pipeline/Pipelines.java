@@ -214,6 +214,24 @@ public class Pipelines {
         return view(deal);
     }
 
+    /**
+     * Closes a deal as won on behalf of another module (an accepted proposal), taking over the
+     * accepted value. Already closed deals are left alone.
+     */
+    @Transactional
+    public void closeWon(UUID workspaceId, UUID dealId, java.math.BigDecimal value, @Nullable UUID actorId) {
+        Deal deal = deals.findByIdAndWorkspaceId(dealId, workspaceId).orElse(null);
+        if (deal == null || deal.getStatus() != DealStatus.OPEN) return;
+        Stage wonStage = stages.findByPipelineIdOrderBySortOrder(stageOf(deal).getPipelineId()).stream()
+                .filter(s -> s.getKind() == StageKind.WON).findFirst().orElse(null);
+        if (wonStage == null) return;
+        UUID from = deal.getStageId();
+        deal.setValue(value);
+        deal.moveTo(wonStage, deals.maxPosition(wonStage.getId()) + 1, null);
+        history.save(new DealStageChange(workspaceId, deal.getId(), from, wonStage.getId(), actorId));
+        syncLead(deal, actorId);
+    }
+
     @Transactional
     public void delete(WorkspaceAccess access, UUID id) {
         access.require(Permission.MANAGE_ALL_LEADS);

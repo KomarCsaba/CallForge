@@ -42,8 +42,20 @@ export interface RequestOptions {
 }
 
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await request(path, options, "application/json");
+  if (response.status === 204) return undefined as T;
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
+}
+
+/** Binary download (e.g. a PDF) with the same headers and error handling as {@link api}. */
+export async function apiBlob(path: string, options: RequestOptions = {}): Promise<Blob> {
+  return (await request(path, options, "*/*")).blob();
+}
+
+async function request(path: string, options: RequestOptions, accept: string): Promise<Response> {
   const { method = "GET", body, form, query, workspace = true, signal } = options;
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const headers: Record<string, string> = { Accept: accept };
   if (workspace) {
     const workspaceId = useWorkspaceStore.getState().workspaceId;
     if (workspaceId) headers["X-Workspace-Id"] = workspaceId;
@@ -77,7 +89,5 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     throw new ApiError(response.status, problem.code, problem.detail ?? problem.title ?? response.statusText,
       problem.errors);
   }
-  if (response.status === 204) return undefined as T;
-  const text = await response.text();
-  return (text ? JSON.parse(text) : undefined) as T;
+  return response;
 }

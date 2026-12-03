@@ -27,6 +27,8 @@ class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/**", "/api/v1/signup").permitAll()
+                        // Capability links for customers (e.g. proposals); each endpoint validates its token.
+                        .requestMatchers("/api/v1/public/**").permitAll()
                         .requestMatchers("/api/docs/**", "/api/v3/api-docs/**", "/swagger-ui/**").permitAll()
                         .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers("/actuator/prometheus").permitAll() // only exposed on the internal network by Caddy

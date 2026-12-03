@@ -15,6 +15,10 @@ Please do not open a public issue. Report vulnerabilities privately through GitH
 * Input validation (Bean Validation), and errors as RFC 9457 problem details without stack traces.
 * A suppression list ("do not call") enforced by the calling engine.
 * Actuator endpoints are not routed publicly by Caddy.
+* Public proposal links (`/p/<token>`) are capability URLs: a 256-bit random token, the only route under
+  `/api/v1/public/**` that needs no session. They expose one proposal's sent snapshot, never the draft, and
+  accept/decline still requires a CSRF token and names the exact version. Unknown tokens answer 404. The pages
+  are marked `noindex`.
 
 ## Planned
 TOTP two-factor authentication, PostgreSQL row-level security as a second isolation layer,

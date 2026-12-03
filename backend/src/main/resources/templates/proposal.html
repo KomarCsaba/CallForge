@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${p.locale()}">
+<head>
+<meta charset="UTF-8" />
+<title th:text="${p.number()}">CF-0000</title>
+<style th:inline="css">
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm;
+          @bottom-center { content: counter(page) " / " counter(pages); font-family: 'DejaVu Sans'; font-size: 8pt; color: #6b7280; } }
+  body { font-family: 'DejaVu Sans'; font-size: 9.5pt; color: #111827; line-height: 1.4; }
+  h1 { font-size: 20pt; margin: 0; color: [[${accent}]]; }
+  .muted { color: #6b7280; }
+  .head { width: 100%; border-bottom: 2px solid [[${accent}]]; padding-bottom: 8px; margin-bottom: 14px; }
+  .head td { vertical-align: top; }
+  .parties { width: 100%; margin-bottom: 14px; }
+  .parties td { width: 50%; vertical-align: top; padding-right: 12px; }
+  .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.5px; color: #6b7280; margin-bottom: 2px; }
+  .intro { white-space: pre-line; margin-bottom: 14px; }
+  table.items { width: 100%; border-collapse: collapse; }
+  table.items th { text-align: left; font-size: 8pt; color: #6b7280; border-bottom: 1px solid #d1d5db; padding: 5px 4px; }
+  table.items td { border-bottom: 1px solid #e5e7eb; padding: 6px 4px; vertical-align: top; }
+  .num { text-align: right; white-space: nowrap; }
+  .desc { font-size: 8.5pt; color: #4b5563; white-space: pre-line; }
+  table.totals { width: 55%; margin-left: 45%; margin-top: 10px; border-collapse: collapse; }
+  table.totals td { padding: 3px 4px; }
+  tr.grand td { border-top: 2px solid #111827; font-weight: bold; font-size: 11pt; padding-top: 6px; }
+  .terms { margin-top: 18px; white-space: pre-line; font-size: 8.5pt; }
+  .footer { margin-top: 24px; font-size: 8pt; color: #6b7280; white-space: pre-line; }
+</style>
+</head>
+<body>
+<table class="head">
+  <tr>
+    <td>
+      <h1 th:text="${l.proposal}">Proposal</h1>
+      <div th:text="${p.title()}">Title</div>
+    </td>
+    <td class="num">
+      <div><strong th:text="${p.number()}">CF-2026-0001</strong>
+        <span class="muted" th:text="${'(' + p.versionNo() + '. ' + l.version + ')'}">(1. version)</span></div>
+      <div><span class="muted" th:text="${l.date + ': '}">Date: </span><span th:text="${fmt.date(p.issuedAt())}"></span></div>
+      <div th:if="${p.validUntil() != null}"><span class="muted" th:text="${l.validUntil + ': '}">Valid until: </span><span th:text="${fmt.date(p.validUntil())}"></span></div>
+    </td>
+  </tr>
+</table>
+
+<table class="parties">
+  <tr>
+    <td>
+      <div class="label" th:text="${l.issuer}">From</div>
+      <div><strong th:text="${p.issuer().name()}"></strong></div>
+      <div th:if="${p.issuer().address() != null}" th:text="${p.issuer().address()}"></div>
+      <div th:if="${p.issuer().taxNumber() != null}" th:text="${l.taxNumber + ': ' + p.issuer().taxNumber()}"></div>
+      <div th:if="${p.issuer().email() != null}" th:text="${p.issuer().email()}"></div>
+      <div th:if="${p.issuer().phone() != null}" th:text="${p.issuer().phone()}"></div>
+      <div th:if="${p.issuer().website() != null}" th:text="${p.issuer().website()}"></div>
+    </td>
+    <td>
+      <div class="label" th:text="${l.customer}">Prepared for</div>
+      <div><strong th:text="${p.customer().name()}"></strong></div>
+      <div th:if="${p.customer().address() != null and !p.customer().address().isEmpty()}" th:text="${p.customer().address()}"></div>
+      <div th:if="${p.customer().contactName() != null}" th:text="${l.contact + ': ' + p.customer().contactName()}"></div>
+      <div th:if="${p.customer().email() != null}" th:text="${p.customer().email()}"></div>
+    </td>
+  </tr>
+</table>
+
+<div class="intro" th:if="${p.intro() != null}" th:text="${p.intro()}"></div>
+
+<table class="items">
+  <thead>
+    <tr>
+      <th th:text="${l.item}">Item</th>
+      <th class="num" th:text="${l.qty}">Qty</th>
+      <th class="num" th:text="${l.unitPrice}">Unit price</th>
+      <th class="num" th:text="${l.vat}">VAT</th>
+      <th class="num" th:text="${l.net}">Net</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr th:each="line : ${p.totals().lines()}">
+      <td>
+        <div th:text="${line.item().name()}">Item</div>
+        <div class="desc" th:if="${line.item().description() != null}" th:text="${line.item().description()}"></div>
+        <div class="desc" th:if="${line.discount().signum() > 0}"
+             th:text="${l.discount + ' ' + fmt.percent(line.item().discountPercent()) + ': −' + fmt.money(line.discount())}"></div>
+      </td>
+      <td class="num" th:text="${fmt.number(line.item().quantity()) + (line.item().unit() != null ? ' ' + line.item().unit() : '')}">1</td>
+      <td class="num" th:text="${fmt.money(line.item().unitPrice())}">0</td>
+      <td class="num" th:text="${fmt.percent(line.item().vatRate())}">27%</td>
+      <td class="num" th:text="${fmt.money(line.net())}">0</td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="totals">
+  <tr th:if="${p.totals().discount().signum() > 0}">
+    <td th:text="${l.subtotal}">Subtotal</td><td class="num" th:text="${fmt.money(p.totals().subtotal())}"></td>
+  </tr>
+  <tr th:if="${p.totals().discount().signum() > 0}">
+    <td th:text="${l.discount}">Discount</td><td class="num" th:text="${'−' + fmt.money(p.totals().discount())}"></td>
+  </tr>
+  <tr><td><strong th:text="${l.netTotal}">Net total</strong></td><td class="num"><strong th:text="${fmt.money(p.totals().net())}"></strong></td></tr>
+  <tr th:each="v : ${p.totals().vat()}">
+    <td class="muted" th:text="${l.vat + ' ' + fmt.percent(v.rate()) + ' (' + fmt.money(v.base()) + ')'}">VAT</td>
+    <td class="num muted" th:text="${fmt.money(v.vat())}"></td>
+  </tr>
+  <tr class="grand"><td th:text="${l.gross}">Total</td><td class="num" th:text="${fmt.money(p.totals().gross())}"></td></tr>
+</table>
+
+<div class="terms" th:if="${p.terms() != null and !p.terms().isBlank()}">
+  <div class="label" th:text="${l.terms}">Terms</div>
+  <div th:text="${p.terms()}"></div>
+</div>
+
+<div class="footer" th:if="${p.footerText() != null}" th:text="${p.footerText()}"></div>
+</body>
+</html>

@@ -52,6 +52,15 @@ class ApiSecurityTest extends IntegrationTest {
     }
 
     @Test
+    void publicCapabilityLinksNeedNoSessionButAValidToken() throws Exception {
+        mvc.perform(get("/api/v1/public/proposals/this-token-does-not-exist-anywhere")).andExpect(status().isNotFound());
+        // Decisions are still CSRF-protected like every other state-changing request.
+        mvc.perform(post("/api/v1/public/proposals/this-token-does-not-exist-anywhere/accept")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"versionNo\":1,\"name\":\"X\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void anonymousRequestsAreRejected() throws Exception {
         mvc.perform(get("/api/v1/me")).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("unauthenticated"));

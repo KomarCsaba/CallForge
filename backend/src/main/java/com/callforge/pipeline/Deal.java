@@ -155,6 +155,7 @@ class Deal extends AbstractEntity {
     UUID getOwnerId() { return ownerId; }
     DealStatus getStatus() { return status; }
     BigDecimal getValue() { return value; }
+    void setValue(BigDecimal value) { this.value = value; touch(); }
     void setValueIfMissing(BigDecimal value) { if (this.value == null) this.value = value; }
     void setTitle(String title) { this.title = title; }
     void setOwnerId(UUID ownerId) { this.ownerId = ownerId; }
