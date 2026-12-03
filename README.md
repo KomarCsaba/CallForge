@@ -1,0 +1,114 @@
+# CallForge
+
+A multi-tenant cold-calling CRM for small sales teams, built for **100–200 calls per rep per day**.
+You import a lead list, put it in a campaign and start a calling session. CallForge serves the next
+lead, dials it on your own phone (`tel:`), records the outcome with one keystroke,
+schedules callbacks and retries, and reports contact and conversion rates.
+
+The UI is in Hungarian and English and works on desktop and mobile.
+
+## Features (current)
+
+| Area | What works |
+|---|---|
+| **Accounts & teams** | Sign-up creates a workspace. Members have roles (owner, admin, manager, sales rep, viewer) with a permission matrix and per-rep daily call goals. Profile language. |
+| **Leads** | Companies, contacts and multiple phone numbers (normalised to E.164). Status, priority, owner, estimated value, notes and status history. Server-side search, filter, sort and paging. Bulk assign, status change, archive and add-to-campaign. |
+| **Import** | CSV, TSV or XLSX upload (up to 20,000 rows) with delimiter and encoding detection. Columns are mapped automatically from Hungarian or English headers. Duplicates are detected by phone number and company name. Optionally adds the leads straight to a campaign. Errors can be downloaded as CSV. |
+| **Campaigns** | Offer, goals, retry rules (max attempts, retry delay in business days), assigned reps, status. Queue statistics and analytics: funnel, outcome breakdown and a best-time-to-call heatmap. |
+| **Calling engine** | Concurrent-safe queue (PostgreSQL `SKIP LOCKED`) with automatic lock expiry, resume after reload, skip, callbacks reserved for the rep, and business-day retries. A configurable outcome set with hotkeys. A "do not call" suppression list. A keyboard-first calling screen. |
+| **Follow-ups** | A callback outcome creates a task automatically. The task board shows overdue, today and upcoming tasks, and the lead page shows its tasks. |
+| **Dashboard** | Calls, contacts and positive outcomes for today, this week and this month compared with the previous period. 30-day chart, progress towards the daily goal, and a team leaderboard. |
+
+## Quick start (Docker)
+
+```bash
+cp .env.example .env
+```
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8000 and sign up. The first user becomes the owner of their workspace.
+
+## Development
+
+The backend needs JDK 25 and a PostgreSQL 17 database. The easiest way to get the database is
+`docker compose up postgres`.
+
+```bash
+cd backend && mvn spring-boot:run
+```
+
+```bash
+cd frontend && npm install && npm run dev
+```
+
+The frontend runs on http://localhost:3000 and proxies `/api` to `BACKEND_URL` (default `http://localhost:8080`).
+
+* API documentation (Swagger UI): http://localhost:8080/api/docs
+* Regenerate the TypeScript API types after changing the backend API: `cd frontend && npm run api:types`
+
+### Tests
+
+Backend unit and integration tests use Testcontainers, so Docker is required. To run them
+against an existing database instead, set `CALLFORGE_TEST_DB_URL`, `CALLFORGE_TEST_DB_USER` and `CALLFORGE_TEST_DB_PASSWORD`.
+
+```bash
+cd backend && mvn verify
+```
+
+Frontend lint, types and unit tests (Vitest):
+
+```bash
+cd frontend && npm run lint && npm run typecheck && npm test
+```
+
+End-to-end and accessibility tests (Playwright + axe) need the backend running on :8080:
+
+```bash
+cd frontend && npx playwright install chromium && npm run e2e
+```
+
+## Production
+
+1. Point a domain at the server.
+2. In `.env`, set `CALLFORGE_DOMAIN`, a strong `POSTGRES_PASSWORD`, and `CALLFORGE_PUBLIC_URL=https://<domain>`.
+3. Start the stack:
+
+   ```bash
+   docker compose -f compose.yaml -f compose.production.yaml up -d
+   ```
+
+Caddy obtains TLS certificates automatically, and secure cookies are enabled. Prometheus scrapes
+`/actuator/prometheus` on the private network and is published on `127.0.0.1:9090` only.
+Back up the `postgres-data` volume, for example with a nightly `pg_dump`.
+
+## Project layout
+
+```
+backend/          Spring Boot 4 · Spring Modulith · JPA + jOOQ · Flyway
+  src/main/java/com/callforge/{identity,workspace,lead,campaign,calling,followup,analytics,shared}
+frontend/         Next.js 16 · React 19 · Tailwind 4 · TanStack Query/Table · next-intl
+  src/app/[locale]/…   routes        src/features/…   feature UI        src/messages/   hu / en
+  e2e/            Playwright + axe
+infrastructure/   Caddy and Prometheus configuration
+docs/             architecture, KPI definitions, ADRs
+compose.yaml      local stack; compose.production.yaml for production overrides
+```
+
+See [docs/architecture/overview.md](docs/architecture/overview.md) for how the modules,
+tenancy and calling engine work, and [docs/architecture/analytics.md](docs/architecture/analytics.md)
+for KPI definitions.
+
+## Roadmap
+
+The specification defines more modules than this first iteration covers. Not built yet:
+
+* **Pipeline** (Kanban by lead status, deal values), **proposals** (templates, PDF, tracking) and **email** (templates, sending, sequences).
+* **Script library**, with scripts and objection handling shown in the calling screen.
+* **Lead discovery** (public business directories) and enrichment.
+* **Cloud calling** (VoIP provider, recording, transcription). The data model already has `CallMode.CLOUD`.
+* **AI assistant** (call summaries, next-step suggestions) and **automation rules**.
+* **Billing** (plans, seats) and **platform administration**.
+* Realtime updates over SSE, TOTP two-factor authentication, PostgreSQL row-level security, audit log, login rate limiting, and webhooks.

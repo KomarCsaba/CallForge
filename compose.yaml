@@ -1,0 +1,53 @@
+# Local full stack: docker compose up --build  ->  http://localhost:8000
+name: callforge
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-callforge}
+      POSTGRES_USER: ${POSTGRES_USER:-callforge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-callforge}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U callforge"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      CALLFORGE_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-callforge}
+      CALLFORGE_DB_USER: ${POSTGRES_USER:-callforge}
+      CALLFORGE_DB_PASSWORD: ${POSTGRES_PASSWORD:-callforge}
+      CALLFORGE_PUBLIC_URL: ${CALLFORGE_PUBLIC_URL:-http://localhost:8000}
+      CALLFORGE_SECURE_COOKIES: ${CALLFORGE_SECURE_COOKIES:-false}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      CALLFORGE_DOMAIN: ${CALLFORGE_DOMAIN:-:80}
+    ports:
+      - "8000:80"
+    volumes:
+      - ./infrastructure/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - backend
+      - frontend
+
+volumes:
+  postgres-data:
+  caddy-data:

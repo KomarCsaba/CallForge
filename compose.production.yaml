@@ -1,0 +1,42 @@
+# Production overrides:
+#   docker compose -f compose.yaml -f compose.production.yaml up -d
+# Requires CALLFORGE_DOMAIN (e.g. app.example.com) pointing at this host; Caddy obtains TLS certificates.
+services:
+  postgres:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+
+  backend:
+    restart: unless-stopped
+    environment:
+      CALLFORGE_DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      CALLFORGE_PUBLIC_URL: https://${CALLFORGE_DOMAIN:?set CALLFORGE_DOMAIN}
+      CALLFORGE_SECURE_COOKIES: "true"
+
+  frontend:
+    restart: unless-stopped
+
+  caddy:
+    restart: unless-stopped
+    environment:
+      CALLFORGE_DOMAIN: ${CALLFORGE_DOMAIN:?set CALLFORGE_DOMAIN}
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      - backend
+
+volumes:
+  prometheus-data:

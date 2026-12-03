@@ -1,0 +1,79 @@
+# Architecture overview
+
+CallForge is a **modular monolith** (Spring Boot + Spring Modulith) with a separate
+**Next.js** frontend. Both sit behind **Caddy** on one domain: `/api/*` goes to the
+backend, everything else to the frontend. The session cookie is first-party, and in
+production the browser never talks to the API across origins.
+
+```
+Browser ──HTTPS──> Caddy ──/api/*──> backend (Spring Boot, :8080) ──> PostgreSQL
+                         └─────────> frontend (Next.js, :3000)
+Prometheus ───────────────────────> backend /actuator/prometheus (private network only)
+```
+
+## Backend modules
+
+Each top-level package under `com.callforge` is an application module. Its base package is
+its public API. Entities, repositories and helpers are package-private. `ModularityTest`
+checks the module boundaries on every build and generates the module documentation under
+`target/spring-modulith-docs`.
+
+| Module | Responsibility | Publishes / listens |
+|---|---|---|
+| `shared` | Base entity (UUID v7), exceptions → RFC 9457 problem details, paging | – |
+| `identity` | Users, Argon2id passwords, session login, security filter chain, CSRF | – |
+| `workspace` | Tenants, memberships, roles → permissions, `X-Workspace-Id` resolution | publishes `WorkspaceCreated` |
+| `lead` | Companies, contacts, phone numbers (E.164 via libphonenumber), leads, status history, suppression list, CSV/XLSX import | publishes `LeadsImported` |
+| `campaign` | Campaigns, goals, assigned reps | – |
+| `calling` | Call queue, sessions, calls, outcomes, retry rules | listens to `WorkspaceCreated` and `LeadsImported`; publishes `CallCompleted` |
+| `followup` | Tasks and callbacks | listens to `CallCompleted` |
+| `analytics` | Read-only jOOQ reports | – |
+
+Events between modules go through the Spring Modulith **event publication registry**
+(a transactional outbox in `event_publication`). A listener that fails is retried
+on restart. Listeners are idempotent: for example, a callback task is unique per source call.
+
+## Multi-tenancy
+
+Every tenant-owned table has a `workspace_id`. Controllers receive a `WorkspaceAccess`
+argument, resolved from the `X-Workspace-Id` header after a membership check. Services
+take it as their first parameter and filter every query by `access.workspaceId()`. An id from
+another workspace yields **404**, never 403, so ids cannot be probed. PostgreSQL row-level
+security is planned as a second line of defense (see the roadmap).
+
+## Calling engine
+
+The core of the product. The goal is 100–200 calls per rep per day with no two reps
+ever dialing the same lead.
+
+* `call_queue_items` holds one row per (campaign, lead). The status is one of `PENDING → IN_PROGRESS →
+  DONE | EXHAUSTED | REMOVED`.
+* **Claiming** is a single statement:
+  `UPDATE … WHERE id = (SELECT … FOR UPDATE OF qi SKIP LOCKED LIMIT 1) RETURNING …`.
+  Concurrent reps skip each other's locked rows instead of waiting.
+  `CallingEngineIntegrationTest` runs 6 reps against 60 leads and asserts there are no duplicates.
+* A claim holds a lock until `locked_until` (20 min by default). If a browser dies, the lead
+  returns to the pool automatically when the lock expires. Calling `next` again resumes the
+  lead the rep already holds.
+* Order: callbacks due for this rep first, then by lead priority and due time.
+* **Completing a call** applies the outcome:
+  * final outcomes close the item;
+  * callbacks are reserved for the same rep at the chosen time;
+  * other outcomes retry after `retry_delay_business_days`, until `max_attempts` → `EXHAUSTED`;
+  * `suppress` outcomes put the number on the workspace suppression list, and the
+    engine refuses to dial suppressed numbers.
+* **Native calling**: the UI opens a `tel:` link. The call goes through the rep's own phone or
+  softphone and the backend only records timing and outcome. Cloud calling (Twilio and similar) can be
+  added behind the existing `CallMode.CLOUD` column.
+
+## Frontend
+
+Next.js App Router with `[locale]` routing (`hu` is the default, plus `en`) via next-intl. All data
+comes from the REST API through TanStack Query. The TypeScript types are generated from
+the backend's OpenAPI document (`npm run api:types`). Record components without
+`@Nullable` are marked required by a custom springdoc `ModelConverter`, so the
+generated types are precise.
+
+The calling screen is keyboard-first: `D` dials, `0–9` pick an outcome, `Ctrl+Enter` saves and
+loads the next lead, and `S` skips. Notes auto-save. The active session survives reloads
+(it is kept in sessionStorage).
