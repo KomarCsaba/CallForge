@@ -12,9 +12,9 @@ describe("draftToScript", () => {
     expect(script.name).toBe("Solar");
     expect(script.content.startStepId).toBe("opening");
     expect(script.content.steps.map((s) => s.id)).toEqual(["opening", "discovery", "pitch", "close"]);
-    expect(script.content.steps[1].body).toBe("• How?\n• Why?");
-    expect(script.content.steps[0].responses).toEqual([{ label: "Next", nextStepId: "discovery" }]);
-    expect(script.content.steps[3].responses).toEqual([]);
+    expect(script.content.steps[1]!.body).toBe("• How?\n• Why?");
+    expect(script.content.steps[0]!.responses).toEqual([{ label: "Next", nextStepId: "discovery" }]);
+    expect(script.content.steps[3]!.responses).toEqual([]);
   });
 
   it("keeps step bodies and names within the API limits", () => {
@@ -22,6 +22,6 @@ describe("draftToScript", () => {
       title: "x".repeat(300), opening: "y".repeat(6000), discoveryQuestions: [], pitch: "", objections: [], close: "",
     }, labels);
     expect(script.name).toHaveLength(120);
-    expect(script.content.steps[0].body).toHaveLength(5000);
+    expect(script.content.steps[0]!.body).toHaveLength(5000);
   });
 });
